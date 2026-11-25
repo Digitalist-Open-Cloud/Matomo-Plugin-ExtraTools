@@ -4,7 +4,7 @@ on:
   pull_request: {}
   workflow_dispatch: {}
   push:
-    branches: ["5.x-dev"]
+    branches: ["6.x-dev"]
 
 permissions:
   contents: read
@@ -47,5 +47,5 @@ jobs:
       - name: Run PHPStan
         working-directory: ${{ github.workspace }}/matomo
         run: >
-          docker run --rm -v "$PWD":/app -w /app ghcr.io/phpstan/phpstan:1-php8.4
+          docker run --rm -v "$PWD":/app -w /app ghcr.io/phpstan/phpstan:2-php8.4
           analyse -c plugins/${{ env.PLUGIN_NAME }}/phpstan.neon --memory-limit=2G --no-progress

@@ -419,7 +419,7 @@ As the ExtraTools plugin is important part of our [Matomo Helm chart](https://gi
 
 ## Version supported
 
-This plugin requires Matomo >= 5.1.0, < 6.0.0-b1.
+This plugin requires Matomo 6. For Matomo 5, use the `5.x-dev` branch.
 
 ## Thank you!
 

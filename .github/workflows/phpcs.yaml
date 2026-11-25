@@ -4,7 +4,7 @@ on:
   pull_request: {}
   workflow_dispatch: {}
   push:
-    branches: ["5.x-dev"]
+    branches: ["6.x-dev"]
 
 jobs:
   phpcs:
