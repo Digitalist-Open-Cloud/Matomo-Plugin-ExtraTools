@@ -196,6 +196,11 @@ Example:
             $this->defaults()->plugins()
         );
         $this->addNoValueOption(
+            'setup-geoip2',
+            null,
+            'Download DB-IP Lite, enable DBIP / GeoIP 2 (Php) and configure monthly updates'
+        );
+        $this->addNoValueOption(
             'timestamp',
             null,
             'Adds timestamp to the log'
@@ -286,6 +291,7 @@ Example:
             'db-ssl-no-verify' => $db_ssl_no_verify,
             'timestamp' => $timestamp,
             'plugins' => $plugins,
+            'setup-geoip2' => $input->getOption('setup-geoip2'),
             'do-not-drop-db' => $dontdropdb,
             'silent' => $silent
         ];
