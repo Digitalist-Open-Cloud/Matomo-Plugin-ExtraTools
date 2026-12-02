@@ -166,7 +166,7 @@ class Install
         }
 
         $this->log('Setting up DBIP / GeoIP 2 (Php), downloading DB-IP Lite');
-        Option::set(GeoIP2AutoUpdater::AUTO_SETUP_OPTION_NAME, true);
+        Option::set(GeoIP2AutoUpdater::AUTO_SETUP_OPTION_NAME, '1');
         GeoIP2AutoUpdater::setUpdaterOptions([
             'loc' => GeoIp2::getDbIpLiteUrl(),
             'period' => GeoIP2AutoUpdater::SCHEDULE_PERIOD_MONTHLY,
