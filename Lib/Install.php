@@ -37,6 +37,8 @@ use Piwik\Plugins\CoreUpdater\Commands\Update\CliUpdateObserver;
 use Symfony\Component\Console\Output\OutputInterface;
 use Piwik\Plugins\Marketplace\LicenseKey;
 use Piwik\Plugins\TagManager\Dao\ContainersDao;
+use Piwik\Application\Kernel\GlobalSettingsProvider;
+use Piwik\Container\StaticContainer;
 
 class Install
 {
@@ -102,10 +104,11 @@ class Install
         $isExistingDatabase = count(DbHelper::getTablesInstalled()) > 0;
         // Before Matomo installs plugins: those of the database are not new.
         (new InstalledPlugins())->addToConfig($this->config);
+        $configuredPlugins = $this->config->PluginsInstalled['PluginsInstalled'] ?? [];
         $this->tableCreation();
         $this->saveLanguage('en');
         $this->createSuperUser();
-        $this->installPlugins();
+        $this->installPlugins($configuredPlugins);
         $this->unInstallPlugins();
         if ($isExistingDatabase) {
             $this->updateExistingDatabase();
@@ -254,9 +257,15 @@ class Install
             }
         }
 
-        // Save the config.
-        $config->forceSave();
+        $this->saveInitialConfig(StaticContainer::get(GlobalSettingsProvider::class));
         Db::createDatabaseObject($config->database);
+    }
+
+    private function saveInitialConfig(GlobalSettingsProvider $settings): void
+    {
+        $this->config->forceSave();
+        // Later saves must compare against the installation marker just written to disk.
+        $settings->reload();
     }
 
     /**
@@ -285,6 +294,8 @@ class Install
         $this->log('Create Matomo core tables');
         $tablesInstalled = DbHelper::getTablesInstalled();
         if (count($tablesInstalled) === 0) {
+            // A recreated database has no installed plugins, even if the config still lists them.
+            Manager::getInstance()->clearPluginsInstalledConfig();
             DbHelper::createTables();
             DbHelper::createAnonymousUser();
             DbHelper::recordInstallVersion();
@@ -417,7 +428,7 @@ class Install
     }
 
 
-    protected function installPlugins()
+    protected function installPlugins(array $configuredPlugins)
     {
 
         $config = $this->config;
@@ -425,6 +436,10 @@ class Install
         $fileconfig = false;
         $options = $this->options;
         $option_plugins = $options['plugins'];
+        $configuredPlugins = array_unique(array_merge(
+            $configuredPlugins,
+            $config->PluginsInstalled['PluginsInstalled'] ?? []
+        ));
 
         $config_from_file = $this->fileconfig;
         if (isset($config_from_file->Config)) {
@@ -434,8 +449,8 @@ class Install
             $installplugins = $fileconfig['PluginsInstalled'];
         } elseif (!empty($option_plugins)) {
             $installplugins = array_filter(array_map('trim', explode(',', $option_plugins)));
-        } elseif (!empty(($this->config->PluginsInstalled['PluginsInstalled']))) {
-            foreach ($this->config->PluginsInstalled['PluginsInstalled'] as $plugin) {
+        } elseif (!empty($configuredPlugins)) {
+            foreach ($configuredPlugins as $plugin) {
                 if (is_string(($plugin))) {
                     $installplugins[] = $plugin;
                 }

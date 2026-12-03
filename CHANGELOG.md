@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+## Fixed
+
+- Running `matomo:install` again recreates plugin tables before creating the superuser, even when the config still lists the plugins as installed.
+- A completed `matomo:install` clears the installation-in-progress marker on disk, including when reinstalling with an existing config.
+
 ## [5.4.5] - 2026-11-25
 
 ## Added
