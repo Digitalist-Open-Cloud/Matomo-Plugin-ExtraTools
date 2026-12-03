@@ -188,6 +188,30 @@ Installs Matamo. Wipes the current installation - as default it uses settings in
 your config.ini.php file - but all values could be overridden with arguments or
 environment variables.
 
+Add `--setup-geoip2` to enable **DBIP / GeoIP 2 (Php)**, like the web installation
+wizard's automatic geolocation setup:
+
+```sh
+./console matomo:install --install-file=install.json --setup-geoip2
+```
+
+This downloads the free DB-IP Lite city database, selects the PHP geolocation provider,
+and configures monthly database updates through Matomo's scheduled tasks. The initial
+download runs before installation finishes; a failed download fails the command.
+Matomo must have Internet access, a writable geolocation database directory, and the
+`UserCountry` and `GeoIp2` plugins activated (not listed in `PluginsUnInstalled`).
+Alternatively, add `"setup-geoip2": true` at the top level of the install JSON file:
+
+```json
+{
+    "setup-geoip2": true
+}
+```
+
+The file setting must be a JSON boolean and overrides the CLI flag. Set it to `false`
+to skip setup even when the flag is supplied. When neither enables setup, existing
+geolocation settings are left unchanged.
+
 If you have a license for Matomo Premium plugins, set the environment variable `MATOMO_LICENSE` with the correct
 license token. The environment variable is set as a normal environment variable, in shell using export, in a
 docker-compose file, the environment array etc. If the variable is set, Matomo will have the license key set on install.
