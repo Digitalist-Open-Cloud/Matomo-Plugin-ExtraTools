@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- `matomo:install --setup-geoip2` (or `"setup-geoip2": true` in the install JSON file) downloads DB-IP Lite, enables DBIP / GeoIP 2 (Php), and configures monthly database updates, like the web installation wizard.
+
 ## [5.4.5] - 2026-11-25
 
 ## Added

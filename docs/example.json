@@ -1,4 +1,5 @@
 {
+    "setup-geoip2": false,
     "PluginsInstalled": [
         "Diagnostics",
         "DBStats",

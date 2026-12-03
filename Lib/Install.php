@@ -37,6 +37,12 @@ use Piwik\Plugins\CoreUpdater\Commands\Update\CliUpdateObserver;
 use Symfony\Component\Console\Output\OutputInterface;
 use Piwik\Plugins\Marketplace\LicenseKey;
 use Piwik\Plugins\TagManager\Dao\ContainersDao;
+use Piwik\Container\StaticContainer;
+use Piwik\Option;
+use Piwik\Plugins\GeoIp2\GeoIP2AutoUpdater;
+use Piwik\Plugins\GeoIp2\LocationProvider\GeoIp2;
+use Piwik\SettingsPiwik;
+use Piwik\Application\Environment;
 
 class Install
 {
@@ -59,6 +65,13 @@ class Install
         OutputInterface $output,
         $fileconfig = null
     ) {
+        $fileOptions = $fileconfig->Config ?? [];
+        if (array_key_exists('setup-geoip2', $fileOptions)) {
+            if (!is_bool($fileOptions['setup-geoip2'])) {
+                throw new \InvalidArgumentException('"setup-geoip2" in the install file must be a JSON boolean.');
+            }
+            $options['setup-geoip2'] = $fileOptions['setup-geoip2'];
+        }
         $this->config = Config::getInstance();
         $this->options = $options;
         $this->output = $output;
@@ -111,6 +124,17 @@ class Install
             $this->updateExistingDatabase();
         }
         $this->writeConfig();
+        if (!empty($options['setup-geoip2'])) {
+            // Plugins activated during installation were not part of the original DI container.
+            $environment = new Environment('cli');
+            $environment->init();
+            try {
+                Manager::getInstance()->loadActivatedPlugins();
+                $this->setupGeoIp2();
+            } finally {
+                $environment->destroy();
+            }
+        }
         # Enable sending emails after install
         $this->config->General['emails_enabled'] = 1;
         $this->finish();
@@ -124,6 +148,31 @@ class Install
     {
         $license = new LicenseKey();
         $license->set($this->licensekey);
+    }
+
+    protected function setupGeoIp2(): void
+    {
+        if (empty($this->options['setup-geoip2'])) {
+            return;
+        }
+
+        foreach (['UserCountry', 'GeoIp2'] as $plugin) {
+            if (!Manager::getInstance()->isPluginActivated($plugin)) {
+                throw new \RuntimeException("--setup-geoip2 requires the $plugin plugin to be activated.");
+            }
+        }
+        if (!SettingsPiwik::isInternetEnabled()) {
+            throw new \RuntimeException('--setup-geoip2 requires Internet access to be enabled in Matomo.');
+        }
+
+        $this->log('Setting up DBIP / GeoIP 2 (Php), downloading DB-IP Lite');
+        Option::set(GeoIP2AutoUpdater::AUTO_SETUP_OPTION_NAME, '1');
+        GeoIP2AutoUpdater::setUpdaterOptions([
+            'loc' => GeoIp2::getDbIpLiteUrl(),
+            'period' => GeoIP2AutoUpdater::SCHEDULE_PERIOD_MONTHLY,
+        ]);
+        StaticContainer::get(GeoIP2AutoUpdater::class)->update();
+        $this->log('DBIP / GeoIP 2 (Php) enabled with monthly database updates');
     }
 
 
