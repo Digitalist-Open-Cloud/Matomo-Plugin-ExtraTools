@@ -4,6 +4,7 @@ namespace Piwik\Plugins\ExtraTools\tests\Integration;
 
 use Piwik\Config;
 use Piwik\Plugins\ExtraTools\Lib\Install;
+use Piwik\Plugins\ExtraTools\Lib\Site;
 use Piwik\Tests\Framework\TestCase\IntegrationTestCase;
 use Piwik\Updater;
 use Symfony\Component\Console\Output\BufferedOutput;
@@ -47,6 +48,50 @@ class InstallTest extends IntegrationTestCase
         $this->assertStringNotContainsString('Executing', $output->fetch());
     }
 
+    public function testInstallCreatesTheFirstSiteFromOptions(): void
+    {
+        $install = new Install([
+            'first-site-name' => 'Install option site',
+            'first-site-url' => 'https://option.example',
+        ], new BufferedOutput());
+
+        $this->createFirstSite($install);
+
+        $this->assertTrue((new Site(['siteName' => 'Install option site']))->exists());
+    }
+
+    public function testInstallCreatesTheFirstSiteWhenOnlyTheNameIsProvided(): void
+    {
+        $install = new Install([
+            'first-site-name' => 'Install site without URL',
+        ], new BufferedOutput());
+
+        $this->createFirstSite($install);
+
+        $this->assertTrue((new Site(['siteName' => 'Install site without URL']))->exists());
+    }
+
+    public function testInstallFileSiteOverridesFirstSiteOptions(): void
+    {
+        $fileConfig = (object) [
+            'Config' => [
+                'Site' => [
+                    'name' => 'Install file site',
+                    'url' => 'https://file.example',
+                ],
+            ],
+        ];
+        $install = new Install([
+            'first-site-name' => 'Install option site',
+            'first-site-url' => 'https://option.example',
+        ], new BufferedOutput(), $fileConfig);
+
+        $this->createFirstSite($install);
+
+        $this->assertTrue((new Site(['siteName' => 'Install file site']))->exists());
+        $this->assertFalse((new Site(['siteName' => 'Install option site']))->exists());
+    }
+
     /**
      * @return array
      */
@@ -61,6 +106,13 @@ class InstallTest extends IntegrationTestCase
 
         $this->assertIsArray($result);
         return $result;
+    }
+
+    private function createFirstSite(Install $install): void
+    {
+        $method = new \ReflectionMethod(Install::class, 'createFirstSite');
+        $method->setAccessible(true);
+        $method->invoke($install);
     }
 
     /**

@@ -110,6 +110,7 @@ class Install
         if ($isExistingDatabase) {
             $this->updateExistingDatabase();
         }
+        $this->createFirstSite();
         $this->writeConfig();
         # Enable sending emails after install
         $this->config->General['emails_enabled'] = 1;
@@ -351,6 +352,43 @@ class Install
             }
         );
         $this->user = $user;
+    }
+
+    /**
+     * Creates the configured first site, if it does not already exist.
+     */
+    protected function createFirstSite(): void
+    {
+        $siteConfig = [
+            'name' => $this->options['first-site-name'] ?? null,
+            'url' => $this->options['first-site-url'] ?? null,
+        ];
+        $fileConfig = $this->fileconfig->Config ?? [];
+        if (isset($fileConfig['Site'])) {
+            foreach (['name', 'url'] as $key) {
+                if (isset($fileConfig['Site'][$key])) {
+                    $siteConfig[$key] = $fileConfig['Site'][$key];
+                }
+            }
+        }
+
+        if (empty($siteConfig['name'])) {
+            return;
+        }
+
+        $urls = $siteConfig['url'];
+        if (is_string($urls)) {
+            $urls = array_values(array_filter(array_map('trim', explode(',', $urls))));
+            $urls = $urls ?: null;
+        }
+
+        $site = new Site([
+            'siteName' => $siteConfig['name'],
+            'urls' => $urls,
+        ]);
+        if (!$site->exists()) {
+            $site->add();
+        }
     }
 
     /**
