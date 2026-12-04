@@ -1,0 +1,77 @@
+{% extends 'admin.twig' %}
+
+{% block content %}
+<style>
+  .redisCache__tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin: 24px 0; }
+  .redisCache__tile { border: 1px solid #e0e0e0; border-radius: 6px; padding: 16px; }
+  .redisCache__tile--wide { grid-column: 1 / -1; }
+  .redisCache__label { color: #666; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; }
+  .redisCache__value { font-size: 32px; line-height: 1.3; font-weight: 300; }
+  .redisCache__tile--wide .redisCache__value { font-size: 48px; }
+  .redisCache__help { color: #666; font-size: 13px; }
+  .redisCache__bar { display: flex; height: 12px; border-radius: 6px; overflow: hidden; background: #e0e0e0; margin: 8px 0; }
+  .redisCache__bar span { background: #43a047; }
+  .redisCache__bar--memory span { background: #1976d2; }
+  .redisCache__legend { display: flex; justify-content: space-between; font-size: 13px; }
+</style>
+<div class="card">
+  <div class="card-content">
+    <div style="float:right">
+      <a style="text-decoration:none" href="https://digitalist.cloud/">
+        <img src="plugins/ExtraTools/assets/dot.png" height="40" alt="Digitalist Open Cloud" />
+      </a>
+    </div>
+    <h2>{{ 'ExtraTools_RedisCache'|translate }}</h2>
+    {% if not isUsed %}
+      <p>{{ 'ExtraTools_RedisCacheNotUsed'|translate }}</p>
+    {% elseif error %}
+      <p>{{ 'ExtraTools_RedisCacheError'|translate(error) }}</p>
+    {% else %}
+      <div class="redisCache__tiles">
+        <div class="redisCache__tile redisCache__tile--wide">
+          <div class="redisCache__label">{{ 'ExtraTools_RedisCacheHitRate'|translate }}</div>
+          {% if cache.hit_rate is null %}
+            <div class="redisCache__help">{{ 'ExtraTools_RedisCacheNoLookups'|translate }}</div>
+          {% else %}
+            <div class="redisCache__value">{{ (cache.hit_rate * 100)|round(1) }}%</div>
+            <div class="redisCache__bar" role="img" aria-label="{{ 'ExtraTools_RedisCacheHitRate'|translate }} {{ (cache.hit_rate * 100)|round(1) }}%">
+              <span style="width: {{ cache.hit_rate * 100 }}%"></span>
+            </div>
+            <div class="redisCache__legend">
+              <span>{{ 'ExtraTools_RedisCacheHits'|translate(cache.hits_pretty) }}</span>
+              <span>{{ 'ExtraTools_RedisCacheMisses'|translate(cache.misses_pretty) }}</span>
+            </div>
+          {% endif %}
+        </div>
+        <div class="redisCache__tile">
+          <div class="redisCache__label">{{ 'ExtraTools_RedisCacheKeys'|translate }}</div>
+          <div class="redisCache__value">{{ cache.keys_pretty }}</div>
+          <div class="redisCache__help">{{ 'ExtraTools_RedisCacheKeysHelp'|translate(cache.database) }}</div>
+        </div>
+        <div class="redisCache__tile">
+          <div class="redisCache__label">{{ 'ExtraTools_RedisCacheMemory'|translate }}</div>
+          <div class="redisCache__value">{{ cache.used_memory_pretty }}</div>
+          {% if cache.memory_rate is null %}
+            <div class="redisCache__help">{{ 'ExtraTools_RedisCacheMemoryNoLimit'|translate }}</div>
+          {% else %}
+            <div class="redisCache__bar redisCache__bar--memory"><span style="width: {{ cache.memory_rate * 100 }}%"></span></div>
+            <div class="redisCache__help">{{ 'ExtraTools_RedisCacheMemoryOf'|translate(cache.max_memory_pretty) }}</div>
+          {% endif %}
+        </div>
+        <div class="redisCache__tile">
+          <div class="redisCache__label">{{ 'ExtraTools_RedisCacheEvicted'|translate }}</div>
+          <div class="redisCache__value">{{ cache.evicted_keys_pretty }}</div>
+          <div class="redisCache__help">{{ 'ExtraTools_RedisCacheEvictedHelp'|translate(cache.eviction_policy) }}</div>
+        </div>
+        <div class="redisCache__tile">
+          <div class="redisCache__label">{{ 'ExtraTools_RedisCacheExpired'|translate }}</div>
+          <div class="redisCache__value">{{ cache.expired_keys_pretty }}</div>
+          <div class="redisCache__help">{{ 'ExtraTools_RedisCacheExpiredHelp'|translate }}</div>
+        </div>
+      </div>
+      <p>{{ 'ExtraTools_RedisCacheServer'|translate(cache.server, cache.uptime_pretty, cache.clients_pretty, cache.commands_per_second_pretty) }}</p>
+      <p class="redisCache__help">{{ 'ExtraTools_RedisCacheScope'|translate }}</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

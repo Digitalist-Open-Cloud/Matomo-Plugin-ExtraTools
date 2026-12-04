@@ -41,6 +41,7 @@ class Menu extends \Piwik\Plugin\Menu
                     $this->urlForAction('invalidatedarchives'),
                     $order = 54
                 );
+                $menu->addItem('ExtraTools_ExtraTools', 'ExtraTools_RedisCache', $this->urlForAction('rediscache'), $order = 55);
             }
         }
     }

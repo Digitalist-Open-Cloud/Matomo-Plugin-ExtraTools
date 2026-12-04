@@ -53,7 +53,7 @@ class AccessTest extends IntegrationTestCase
             }
         }
 
-        $this->assertSame(['index', 'docs', 'phpinfo', 'invalidatedarchives'], $actions);
+        $this->assertSame(['index', 'docs', 'phpinfo', 'invalidatedarchives', 'rediscache'], $actions);
     }
 
     /**

@@ -21,7 +21,9 @@
 
 namespace Piwik\Plugins\ExtraTools;
 
+use Piwik\Metrics\Formatter;
 use Piwik\Plugins\ExtraTools\Lib\Archivers;
+use Piwik\Plugins\ExtraTools\Lib\RedisCache;
 use Piwik\Piwik;
 use Piwik\Plugin\ControllerAdmin;
 
@@ -70,5 +72,29 @@ class Controller extends ControllerAdmin
         return $this->renderTemplate('invalidatedarchives', array(
             'archivers' => $result
         ));
+    }
+
+    public function rediscache()
+    {
+        Piwik::checkUserHasSuperUserAccess();
+
+        $view = ['isUsed' => RedisCache::isUsed(), 'error' => '', 'cache' => null];
+        if ($view['isUsed']) {
+            try {
+                $cache = (new RedisCache())->getStatus();
+                $formatter = new Formatter();
+                foreach (['hits', 'misses', 'keys', 'expired_keys', 'evicted_keys', 'clients', 'commands_per_second'] as $count) {
+                    $cache[$count . '_pretty'] = $formatter->getPrettyNumber($cache[$count]);
+                }
+                $cache['used_memory_pretty'] = $formatter->getPrettySizeFromBytes($cache['used_memory']);
+                $cache['max_memory_pretty'] = $formatter->getPrettySizeFromBytes($cache['max_memory']);
+                $cache['uptime_pretty'] = $formatter->getPrettyTimeFromSeconds($cache['uptime'], true);
+                $view['cache'] = $cache;
+            } catch (\Throwable $e) {
+                $view['error'] = $e->getMessage();
+            }
+        }
+
+        return $this->renderTemplate('rediscache', $view);
     }
 }

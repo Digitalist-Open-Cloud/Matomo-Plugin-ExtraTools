@@ -233,6 +233,17 @@ Administration → Extra Tools → Phpinfo.
 This displays the PHP configuration information similar to `phpinfo()`. That includes
 environment variables, which can hold passwords.
 
+### Redis cache
+
+Shows how Matomo's cache in Redis or Valkey is doing: the share of lookups that found a key,
+hits and misses, the number of keys, memory used, and evicted and expired keys. For super users
+only. Access it via:
+Administration → Extra Tools → Redis cache.
+
+Apart from the number of keys, the numbers are for the whole server since it started, so they
+include anything else that uses the same server, such as queued tracking. The page needs the
+cache backend to be `redis`, or `chained` with `redis` as one of the backends.
+
 ### Invalidated Archives
 
 Lists invalidated archive entries from the database. This helps you see which archives
