@@ -1,7 +1,7 @@
 {
     "name": "ExtraTools",
     "description": "Adds automatic installation from the console, db backups etc.",
-    "version": "5.4.5",
+    "version": "5.4.6",
     "theme": false,
     "require": {
         "php": ">=8.2.0",

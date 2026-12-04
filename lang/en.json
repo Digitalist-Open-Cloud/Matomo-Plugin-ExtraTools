@@ -13,6 +13,24 @@
     "ColumnInvalidated": "Invalidated",
     "ColumnStarted": "Started",
     "ColumnSegment": "Info/Segment",
-    "NoInvalidations": "Nothing is waiting to be archived."
+    "NoInvalidations": "Nothing is waiting to be archived.",
+    "RedisCache": "Redis cache",
+    "RedisCacheNotUsed": "Matomo's cache is not stored in Redis. Set \"backend\" in the [Cache] section of the config to \"redis\", or to \"chained\" with \"redis\" as one of the backends in [ChainedCache].",
+    "RedisCacheError": "The Redis server could not be read: %s",
+    "RedisCacheHitRate": "Hit rate",
+    "RedisCacheHits": "%s hits",
+    "RedisCacheMisses": "%s misses",
+    "RedisCacheNoLookups": "Nothing has been looked up yet.",
+    "RedisCacheKeys": "Keys",
+    "RedisCacheKeysHelp": "In database %s, the one of Matomo's cache.",
+    "RedisCacheMemory": "Memory",
+    "RedisCacheMemoryOf": "of %s",
+    "RedisCacheMemoryNoLimit": "The server has no memory limit.",
+    "RedisCacheEvicted": "Evicted keys",
+    "RedisCacheEvictedHelp": "Removed to free memory. Policy: %s.",
+    "RedisCacheExpired": "Expired keys",
+    "RedisCacheExpiredHelp": "Removed because their time was up.",
+    "RedisCacheServer": "%1$s, running for %2$s. Connected clients: %3$s. Commands per second: %4$s.",
+    "RedisCacheScope": "Apart from the keys, the numbers are for the whole server since it started, so they include anything else that uses it."
   }
 }

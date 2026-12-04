@@ -1,5 +1,11 @@
 # Changelog
 
+## [5.4.6] - 2026-12-04
+
+## Added
+
+- A "Redis cache" page under Administration → Extra Tools, for super users: hit rate, hits and misses, keys, memory, and evicted and expired keys of the Redis or Valkey server that holds Matomo's cache.
+
 ## [5.4.5] - 2026-11-25
 
 ## Added

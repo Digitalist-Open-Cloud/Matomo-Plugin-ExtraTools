@@ -13,6 +13,24 @@
     "ColumnInvalidated": "Invaliderad",
     "ColumnStarted": "Påbörjad",
     "ColumnSegment": "Info/segment",
-    "NoInvalidations": "Inget väntar på att arkiveras."
+    "NoInvalidations": "Inget väntar på att arkiveras.",
+    "RedisCache": "Redis-cache",
+    "RedisCacheNotUsed": "Matomos cache lagras inte i Redis. Sätt \"backend\" i avsnittet [Cache] i konfigurationen till \"redis\", eller till \"chained\" med \"redis\" som en av backends i [ChainedCache].",
+    "RedisCacheError": "Redis-servern kunde inte läsas: %s",
+    "RedisCacheHitRate": "Träffandel",
+    "RedisCacheHits": "%s träffar",
+    "RedisCacheMisses": "%s missar",
+    "RedisCacheNoLookups": "Inget har slagits upp ännu.",
+    "RedisCacheKeys": "Nycklar",
+    "RedisCacheKeysHelp": "I databas %s, den som Matomos cache använder.",
+    "RedisCacheMemory": "Minne",
+    "RedisCacheMemoryOf": "av %s",
+    "RedisCacheMemoryNoLimit": "Servern har ingen minnesgräns.",
+    "RedisCacheEvicted": "Utrensade nycklar",
+    "RedisCacheEvictedHelp": "Borttagna för att frigöra minne. Policy: %s.",
+    "RedisCacheExpired": "Utgångna nycklar",
+    "RedisCacheExpiredHelp": "Borttagna för att deras tid gick ut.",
+    "RedisCacheServer": "%1$s, igång i %2$s. Anslutna klienter: %3$s. Kommandon per sekund: %4$s.",
+    "RedisCacheScope": "Förutom nycklarna gäller siffrorna hela servern sedan den startade, så de omfattar allt annat som använder den."
   }
 }
