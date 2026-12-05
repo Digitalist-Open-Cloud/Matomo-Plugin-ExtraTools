@@ -1,5 +1,13 @@
 # Changelog
 
+## [5.4.9] - 2026-12-05
+
+## Fixed
+
+- `matomo:install` creates the first site when a name for it is given.
+- `matomo:install` no longer fails with "Table 'custom_dimensions' doesn't exist" when it creates the first site of a new installation.
+- `matomo:install` no longer ends with a warning when the install file has no `Config` section.
+
 ## [5.4.8] - 2026-12-05
 
 ## Added
@@ -12,10 +20,6 @@
 
 - The start page, the documentation and the phpinfo page look like the other pages of the plugin.
 - The documentation page and `docs/index.md` have what the README has: every command and every page.
-
-## Fixed
-
-- `matomo:install` creates the first site when a name for it is given.
 
 ## [5.4.7] - 2026-12-05
 
