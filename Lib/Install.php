@@ -376,6 +376,10 @@ class Install
             return;
         }
 
+        // The plugins were made before the database was configured, and some took the table prefix then.
+        Manager::getInstance()->unloadPlugins();
+        Manager::getInstance()->loadActivatedPlugins();
+
         $urls = $siteConfig['url'];
         if (is_string($urls)) {
             $urls = array_values(array_filter(array_map('trim', explode(',', $urls))));
@@ -545,7 +549,7 @@ class Install
             $config_from_file = $this->fileconfig;
             if (isset($config_from_file->Config)) {
                 $fileconfig = $config_from_file->Config;
-                $configarray =  $fileconfig['Config'];
+                $configarray = $fileconfig['Config'] ?? null;
                 if (isset($configarray)) {
                     foreach ($configarray as $key => $values) {
                         foreach ($values as $setting => $value) {

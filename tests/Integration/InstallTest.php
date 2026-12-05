@@ -3,6 +3,7 @@
 namespace Piwik\Plugins\ExtraTools\tests\Integration;
 
 use Piwik\Config;
+use Piwik\Plugin\Manager;
 use Piwik\Plugins\ExtraTools\Lib\Install;
 use Piwik\Plugins\ExtraTools\Lib\Site;
 use Piwik\Tests\Framework\TestCase\IntegrationTestCase;
@@ -90,6 +91,20 @@ class InstallTest extends IntegrationTestCase
 
         $this->assertTrue((new Site(['siteName' => 'Install file site']))->exists());
         $this->assertFalse((new Site(['siteName' => 'Install option site']))->exists());
+    }
+
+    public function testTheFirstSiteIsCreatedWhenPluginsWereLoadedBeforeTheDatabaseWasConfigured(): void
+    {
+        $database = Config::getInstance()->database;
+        Config::getInstance()->database = ['tables_prefix' => 'not_configured_yet_'] + $database;
+        Manager::getInstance()->unloadPlugins();
+        Manager::getInstance()->loadActivatedPlugins();
+        Config::getInstance()->database = $database;
+        $install = new Install(['first-site-name' => 'Site of a new install'], new BufferedOutput());
+
+        $this->createFirstSite($install);
+
+        $this->assertTrue((new Site(['siteName' => 'Site of a new install']))->exists());
     }
 
     /**
