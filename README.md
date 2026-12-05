@@ -35,14 +35,6 @@ Introducing new console commands:
 The main reason to doing this plugin was to get automatic installs to work with Matomo, including automatic updates -
 and version controlled deliveries with configuration in json or yaml.
 
-## Known bugs
-
-Adding a site as part of `matomo:install` is currently broken, but you could just after the command run the `site:add` command:
-
-```sh
-./console site:add --name=Foo --urls=https://foo.bar
-```
-
 ## Dependencies
 
 PHP 8.2 or later.
@@ -187,6 +179,11 @@ Here is how we do it in ad docker image build:
 Installs Matamo. Wipes the current installation - as default it uses settings in
 your config.ini.php file - but all values could be overridden with arguments or
 environment variables.
+
+The first site is created when a name is provided with `--first-site-name`,
+`MATOMO_FIRST_SITE_NAME`, or `Site.name` in the install file. Its URL is
+optional and can be set with `--first-site-url`, `MATOMO_FIRST_SITE_URL`, or
+`Site.url`. Install-file values take precedence.
 
 If you have a license for Matomo Premium plugins, set the environment variable `MATOMO_LICENSE` with the correct
 license token. The environment variable is set as a normal environment variable, in shell using export, in a

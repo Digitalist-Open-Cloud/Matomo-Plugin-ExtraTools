@@ -35,9 +35,6 @@ Introducing new console commands:</p>
 <h2>Background</h2>
 <p>The main reason to doing this plugin was to get automatic installs to work with Matomo, including automatic updates -
 and version controlled deliveries with configuration in json or yaml.</p>
-<h2>Known bugs</h2>
-<p>Adding a site as part of <code>matomo:install</code> is currently broken, but you could just after the command run the <code>site:add</code> command:</p>
-<pre><code>./console site:add --name=Foo --urls=https://foo.bar</code></pre>
 <h2>Dependencies</h2>
 <p>PHP 8.2 or later.</p>
 <h3>On host:</h3>
@@ -152,8 +149,10 @@ give one with <code>--first-user-pass</code>, <code>MATOMO_FIRST_USER_PASSWORD</
 <p><code>matomo:install</code> can also be run against a database that is already in use, with
 <code>--do-not-drop-db</code>, for example when Matomo is updated. The updates of Matomo and its plugins
 that the database is waiting for are then run as well.
-Matomo also creates a first site to track, this also has default values that
-you could override with environment variables or options.</p>
+The first site is created when a name is provided with <code>--first-site-name</code>,
+<code>MATOMO_FIRST_SITE_NAME</code>, or <code>Site.name</code> in the install file. Its URL is optional and can be
+set with <code>--first-site-url</code>, <code>MATOMO_FIRST_SITE_URL</code>, or <code>Site.url</code>. Install-file
+values take precedence.</p>
 <p>You could also use a json-file for configuration - like all the above
 mentioned - and for installing plugins. An example json-file could be found in
 the docs folder for this plugin.</p>
