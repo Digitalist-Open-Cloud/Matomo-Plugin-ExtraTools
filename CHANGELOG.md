@@ -1,5 +1,11 @@
 # Changelog
 
+## [5.4.7] - 2026-12-05
+
+## Fixed
+
+- The "Invalidations" page shows the 500 invalidations that have waited longest and tells how many there are, instead of loading every one, which took minutes and much memory on a site with many of them.
+
 ## [5.4.6] - 2026-12-04
 
 ## Added

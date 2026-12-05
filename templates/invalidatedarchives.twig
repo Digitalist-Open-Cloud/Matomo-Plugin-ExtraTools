@@ -9,6 +9,9 @@
       </a>
     </div>
     <h2>{{ 'ExtraTools_Invalidations'|translate }}</h2>
+    {% if total > archivers|length %}
+      <p>{{ 'ExtraTools_InvalidationsShown'|translate(archivers|length, total) }}</p>
+    {% endif %}
     <table id="results" class="entityTable" vue-directive="CoreHome.ContentTable">
       <thead>
         <tr>

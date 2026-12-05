@@ -32,6 +32,8 @@ use Piwik\Plugin\ControllerAdmin;
  */
 class Controller extends ControllerAdmin
 {
+    private const MAX_INVALIDATIONS_SHOWN = 500;
+
     public function index()
     {
         Piwik::checkUserHasSomeViewAccess();
@@ -63,14 +65,15 @@ class Controller extends ControllerAdmin
         Piwik::checkUserHasSuperUserAccess();
         $result = [];
         $list = new Archivers();
-        foreach ($list->getAllInvalidations() as $out) {
+        foreach ($list->getAllInvalidations(self::MAX_INVALIDATIONS_SHOWN) as $out) {
             $out['name'] = $list->getLabel($out['name']);
             $out['period'] = array_flip(Piwik::$idPeriods)[$out['period']] ?? $out['period'];
 
             $result[] = $out;
         }
         return $this->renderTemplate('invalidatedarchives', array(
-            'archivers' => $result
+            'archivers' => $result,
+            'total' => $list->countInvalidations(),
         ));
     }
 

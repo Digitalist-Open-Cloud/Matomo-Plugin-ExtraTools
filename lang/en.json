@@ -14,6 +14,7 @@
     "ColumnStarted": "Started",
     "ColumnSegment": "Info/Segment",
     "NoInvalidations": "Nothing is waiting to be archived.",
+    "InvalidationsShown": "Showing the %1$s that have waited longest, of %2$s.",
     "RedisCache": "Redis cache",
     "RedisCacheNotUsed": "Matomo's cache is not stored in Redis. Set \"backend\" in the [Cache] section of the config to \"redis\", or to \"chained\" with \"redis\" as one of the backends in [ChainedCache].",
     "RedisCacheError": "The Redis server could not be read: %s",

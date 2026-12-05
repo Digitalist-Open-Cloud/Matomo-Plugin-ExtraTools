@@ -28,6 +28,8 @@ class Archivers
 {
     private static $rawPrefix = 'archive_invalidations';
 
+    /** @var array<string, string|false> */
+    private $segmentNames = [];
 
     protected function getTable()
     {
@@ -61,23 +63,33 @@ class Archivers
      */
     private function getSegmentName(string $hash)
     {
-        try {
-            return Db::get()->fetchOne('SELECT `name` FROM ' . Common::prefixTable('segment') . ' WHERE `hash` = ?', [$hash]);
-        } catch (\Exception $e) {
-            return false;
+        if (!array_key_exists($hash, $this->segmentNames)) {
+            try {
+                $this->segmentNames[$hash] = Db::get()->fetchOne('SELECT `name` FROM ' . Common::prefixTable('segment') . ' WHERE `hash` = ?', [$hash]);
+            } catch (\Exception $e) {
+                $this->segmentNames[$hash] = false;
+            }
         }
+
+        return $this->segmentNames[$hash];
     }
 
     /**
-     * Returns all stored segments that haven't been deleted. Ignores the site the segments are enabled
-     * for and whether to auto archive or not.
-     *
-     * @return mixed
+     * @param int $limit the number of invalidations to return, oldest first; 0 for all of them
+     * @return array[]
      */
-    public function getAllInvalidations()
+    public function getAllInvalidations(int $limit = 0)
     {
         $sql = "SELECT * FROM " . $this->getTable() . " ORDER BY `ts_invalidated`";
+        if ($limit > 0) {
+            $sql .= " LIMIT $limit";
+        }
 
         return Db::get()->fetchAll($sql);
+    }
+
+    public function countInvalidations(): int
+    {
+        return (int) Db::get()->fetchOne("SELECT COUNT(*) FROM " . $this->getTable());
     }
 }

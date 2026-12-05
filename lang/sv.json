@@ -14,6 +14,7 @@
     "ColumnStarted": "Påbörjad",
     "ColumnSegment": "Info/segment",
     "NoInvalidations": "Inget väntar på att arkiveras.",
+    "InvalidationsShown": "Visar de %1$s som har väntat längst, av %2$s.",
     "RedisCache": "Redis-cache",
     "RedisCacheNotUsed": "Matomos cache lagras inte i Redis. Sätt \"backend\" i avsnittet [Cache] i konfigurationen till \"redis\", eller till \"chained\" med \"redis\" som en av backends i [ChainedCache].",
     "RedisCacheError": "Redis-servern kunde inte läsas: %s",
