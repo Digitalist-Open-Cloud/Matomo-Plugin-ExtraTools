@@ -6,8 +6,21 @@
 [![Test plugin with Matomo](https://github.com/Digitalist-Open-Cloud/Matomo-Plugin-ExtraTools/actions/workflows/matomo.yaml/badge.svg)](https://github.com/Digitalist-Open-Cloud/Matomo-Plugin-ExtraTools/actions/workflows/matomo.yaml)
 [![PHPStan check](https://github.com/Digitalist-Open-Cloud/Matomo-Plugin-ExtraTools/actions/workflows/phpstan.yaml/badge.svg)](https://github.com/Digitalist-Open-Cloud/Matomo-Plugin-ExtraTools/actions/workflows/phpstan.yaml)
 
-Some extra cli commands to help with maintaining Matomo. Also providing an phpinfo page in the admin part.
-Introducing new console commands:
+Console commands that help with installing and maintaining Matomo, and pages in the administration
+that tell what an installation is doing.
+
+The pages, under Administration → Extra Tools:
+
+- Phpinfo
+- Invalidations
+- Redis cache
+- PHP caches
+- Performance check
+- Database queries
+- Website activity
+- Accounts
+
+The console commands:
 
 - `archive:list`
 - `extra:bootstrap`
@@ -37,8 +50,6 @@ and version controlled deliveries with configuration in json or yaml.
 
 ## Dependencies
 
-PHP 8.2 or later.
-
 ### On host
 
 - mysql-client or mariadb-client (for database tasks)
@@ -54,7 +65,7 @@ Matomo that does not, run `composer install --no-dev` in the plugin folder.
 Git clone the plugin into your plugins folder:
 
 ```sh
-git clone https://github.com/digitalist-se/extratools.git ExtraTools
+git clone https://github.com/Digitalist-Open-Cloud/Matomo-Plugin-ExtraTools.git ExtraTools
 ```
 
 ## Config
@@ -189,97 +200,6 @@ If you have a license for Matomo Premium plugins, set the environment variable `
 license token. The environment variable is set as a normal environment variable, in shell using export, in a
 docker-compose file, the environment array etc. If the variable is set, Matomo will have the license key set on install.
 
-### `segment:admin`
-
-Administration of segments, only options right now is to delete or activate a segment, a deleted segment could later be activated again.
-
-### `segment:list`
-
-List all segments, with ID, definition, date created and latest updated.
-
-### `segment:save`
-
-Adds a segment, or changes one when `--id` is given. A change that Matomo refuses, such as a
-definition it cannot read, is printed and the command returns a failure code.
-
-```sh
-./console segment:save --name="Swedish Firefox" --definition="browserCode==FF;countryCode==se"
-./console segment:save --id=3 --name="Firefox in Sweden"
-```
-
-Options:
-
-- `id` ID of the segment to change, as `segment:list` shows it. Without it a segment is added.
-- `name` Name of the segment. Needed for a new segment.
-- `definition` Definition of the segment, written as the `segment` parameter of the API. Needed for a new segment.
-- `site` ID of the only site the segment is for, or `all`. A new segment is for all sites.
-- `auto-archive` `true` to process the segment when archiving, `false` to process it when a report asks for it. A new segment has `false`. Matomo only allows `true` when archiving is not started by the browser.
-
-When changing a segment, an option that is left out keeps its value. A segment added here is
-seen by all users.
-
-### `site:add`
-
-Adds a new site to track. If a site with the same name already exists, no site is added.
-
-A setting of the site is given with `--settings-value`, which can be repeated. A setting that
-holds a list is written as JSON:
-
-```sh
-./console site:add --name=Foo --settings-value='Live.disable_visitor_log=1' \
-  --settings-value='WebsiteMeasurable.excluded_referrers=["a.example","b.example"]'
-```
-
-### `site:delete`
-
-Deletes a site with ID provided. If the site does not exist or cannot be deleted, the command
-says why and fails.
-
-### `site:list`
-
-List sites, with the optional format argument - supported output is text(default), json and yaml.
-
-### `site:url`
-
-Adds one or more URLs to a site. If they cannot be added, the command says why and fails.
-
-### `visits:get`
-
-Get all archived visits, for one site or all. For a segment or all segments, for today, or another day etc.
-
-### `customdimensions:configure-new-dimension`
-
-Configure a new custom dimension. BETA.
-
-### phpinfo page
-
-Provides a phpinfo page in the admin section, for super users only. Access it via:
-Administration → Extra Tools → Phpinfo.
-
-This displays the PHP configuration information similar to `phpinfo()`. That includes
-environment variables, which can hold passwords.
-
-### Redis cache
-
-Shows how Matomo's cache in Redis or Valkey is doing: the share of lookups that found a key,
-hits and misses, the number of keys, memory used, and evicted and expired keys. For super users
-only. Access it via:
-Administration → Extra Tools → Redis cache.
-
-Apart from the number of keys, the numbers are for the whole server since it started, so they
-include anything else that uses the same server, such as queued tracking. The page needs the
-cache backend to be `redis`, or `chained` with `redis` as one of the backends.
-
-### Invalidated Archives
-
-Lists invalidated archive entries from the database. This helps you see which archives
-have been invalidated and need to be re-processed by the archiver. For super users only, as the
-list covers every website. Access it via:
-Administration → Extra Tools → Invalidations.
-
-Shows the segment (or "All visits"), with the plugin in brackets when the entry is for one
-plugin only, the period type, dates, and when it was invalidated.
-
 #### Requirements
 
 Matomo needs a MySQL/MariaDB host, with a user setup that is allowed to drop
@@ -294,8 +214,6 @@ and the `mysql` client is not needed. Use it when the database is made for you, 
 pipeline. In an empty database the tables are created. In a database that is already in use,
 for example when Matomo is updated, the updates of Matomo and its plugins that the database
 is waiting for are run as well.
-Matomo also creates a first site to track, this also has default values that
-you could override with environment variables or options.
 
 You could also use a json-file for configuration - like all the above
 mentioned - and for installing plugins. An example json-file could be found in
@@ -409,6 +327,148 @@ db username.
 3. Option (matomo:install --db-username=myuser)
 4. File overrides (matom-install --install-file=install.json)
 
+### `segment:admin`
+
+Administration of segments, only options right now is to delete or activate a segment, a deleted segment could later be activated again.
+
+### `segment:list`
+
+List all segments, with ID, definition, date created and latest updated.
+
+### `segment:save`
+
+Adds a segment, or changes one when `--id` is given. A change that Matomo refuses, such as a
+definition it cannot read, is printed and the command returns a failure code.
+
+```sh
+./console segment:save --name="Swedish Firefox" --definition="browserCode==FF;countryCode==se"
+./console segment:save --id=3 --name="Firefox in Sweden"
+```
+
+Options:
+
+- `id` ID of the segment to change, as `segment:list` shows it. Without it a segment is added.
+- `name` Name of the segment. Needed for a new segment.
+- `definition` Definition of the segment, written as the `segment` parameter of the API. Needed for a new segment.
+- `site` ID of the only site the segment is for, or `all`. A new segment is for all sites.
+- `auto-archive` `true` to process the segment when archiving, `false` to process it when a report asks for it. A new segment has `false`. Matomo only allows `true` when archiving is not started by the browser.
+
+When changing a segment, an option that is left out keeps its value. A segment added here is
+seen by all users.
+
+### `site:add`
+
+Adds a new site to track. If a site with the same name already exists, no site is added.
+
+A setting of the site is given with `--settings-value`, which can be repeated. A setting that
+holds a list is written as JSON:
+
+```sh
+./console site:add --name=Foo --settings-value='Live.disable_visitor_log=1' \
+  --settings-value='WebsiteMeasurable.excluded_referrers=["a.example","b.example"]'
+```
+
+### `site:delete`
+
+Deletes a site with ID provided. If the site does not exist or cannot be deleted, the command
+says why and fails.
+
+### `site:list`
+
+List sites, with the optional format argument - supported output is text(default), json and yaml.
+
+### `site:url`
+
+Adds one or more URLs to a site. If they cannot be added, the command says why and fails.
+
+### `visits:get`
+
+Get all archived visits, for one site or all. For a segment or all segments, for today, or another day etc.
+
+### `customdimensions:configure-new-dimension`
+
+Configure a new custom dimension. BETA.
+
+## Pages
+
+The pages are in the administration, under Extra Tools. All but the documentation are for super
+users only.
+
+### Phpinfo
+
+Provides a phpinfo page in the admin section, for super users only. Access it via:
+Administration → Extra Tools → Phpinfo.
+
+This displays the PHP configuration information similar to `phpinfo()`. That includes
+environment variables, which can hold passwords.
+
+### Redis cache
+
+Shows how Matomo's cache in Redis or Valkey is doing: the share of lookups that found a key,
+hits and misses, the number of keys, memory used, and evicted and expired keys. For super users
+only. Access it via:
+Administration → Extra Tools → Redis cache.
+
+Apart from the number of keys, the numbers are for the whole server since it started, so they
+include anything else that uses the same server, such as queued tracking. The page needs the
+cache backend to be `redis`, or `chained` with `redis` as one of the backends.
+
+### Invalidations
+
+Shows what is waiting to be archived: how many invalidations there are and how long the oldest
+has waited, how many are in progress, and the time since `core:archive` last finished a full
+run. Below that the invalidations are counted by website, by period and by segment, and the 500
+that have waited longest are listed. For super users only, as the page covers every website.
+Access it via:
+Administration → Extra Tools → Invalidations.
+
+The list shows the segment (or "All visits"), with the plugin in brackets when the entry is for
+one plugin only, the period type, dates, and when it was invalidated.
+
+### PHP caches
+
+Shows OPcache and APCu of the server that answers the request: hit rate, memory, cached
+scripts, interned strings, the JIT buffer, and how often the cache was restarted or emptied
+because it was full. For super users only. Access it via:
+Administration → Extra Tools → PHP caches.
+
+With several servers, each has its own caches, and so does the command line.
+
+### Performance check
+
+Lists the settings that decide how much work Matomo does while a user waits for a page:
+archiving in the browser request, custom date ranges and segments that are archived in the
+request, the config cache, the cache backend, OPcache, development mode and the log level.
+Each one says what it is set to and whether to look at it. For super users only. Access it via:
+Administration → Extra Tools → Performance check.
+
+### Database queries
+
+Shows the queries that run in the database at the moment the page is loaded, the longest
+running first, with the number of connections and the limit. For super users only, as a query
+can hold data of any website. Access it via:
+Administration → Extra Tools → Database queries.
+
+Without the `PROCESS` privilege, the database only tells about the connections of Matomo's own
+user.
+
+### Website activity
+
+Shows how long ago each website had its last visit: in the last 24 hours, in the last 7 days,
+longer ago, or not at all in the raw data. The websites without visits in the last 24 hours are
+listed, the longest silence first. For super users only. Access it via:
+Administration → Extra Tools → Website activity.
+
+A website without visits in the raw data was never tracked, or its visits are older than the
+raw data is kept.
+
+### Accounts
+
+Shows the accounts to review: super users with and without two-factor authentication, users
+who have not been seen for 90 days, and app tokens that were never used or never expire. For
+super users only. Access it via:
+Administration → Extra Tools → Accounts.
+
 ## CAUTION!
 
 - `matamo:install` wipes your current installation.
@@ -427,7 +487,7 @@ As the ExtraTools plugin is important part of our [Matomo Helm chart](https://gi
 
 ## Version supported
 
-This plugin requires Matomo >= 5.1.0, < 6.0.0-b1.
+The versions of Matomo and PHP the plugin works with are in `plugin.json`.
 
 ## Thank you!
 

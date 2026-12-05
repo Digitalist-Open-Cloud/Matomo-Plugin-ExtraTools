@@ -1,17 +1,27 @@
 {% extends 'admin.twig' %}
 
+{# The content is docs/index.md as HTML. #}
 {% block content %}
 <div class="card">
-<div class="card-content">
-  <div style="float:right">
-    <a style="text-decoration:none" href="https://digitalist.cloud/">
-      <img src="plugins/ExtraTools/assets/dot.png" height="40" />
-    </a>
-  </div>
-  <h2 class="card-title">ExtraTools documentation</h2>
-<p>Some extra cli commands to help with maintaining Matomo. Also providing an phpinfo page in the admin part.
-Introducing new console commands:</p>
+  <div class="card-content extraTools__docs">
+    {% include '@ExtraTools/_style.twig' %}
+    <h2>{{ 'ExtraTools_Documentation'|translate }}</h2>
+{% verbatim %}
+<p>Console commands that help with installing and maintaining Matomo, and pages in the administration
+that tell what an installation is doing.</p>
+<p>The pages, under Administration → Extra Tools:</p>
 <ul>
+<li>Phpinfo</li>
+<li>Invalidations</li>
+<li>Redis cache</li>
+<li>PHP caches</li>
+<li>Performance check</li>
+<li>Database queries</li>
+<li>Website activity</li>
+<li>Accounts</li>
+</ul>
+<p>The console commands:</p>
+<ul class="extraTools__commands">
 <li><code>archive:list</code></li>
 <li><code>extra:bootstrap</code></li>
 <li><code>extra:clear-external-cache</code></li>
@@ -25,6 +35,7 @@ Introducing new console commands:</p>
 <li><code>matomo:install</code></li>
 <li><code>segment:admin</code></li>
 <li><code>segment:list</code></li>
+<li><code>segment:save</code></li>
 <li><code>site:add</code></li>
 <li><code>site:delete</code></li>
 <li><code>site:list</code></li>
@@ -36,18 +47,17 @@ Introducing new console commands:</p>
 <p>The main reason to doing this plugin was to get automatic installs to work with Matomo, including automatic updates -
 and version controlled deliveries with configuration in json or yaml.</p>
 <h2>Dependencies</h2>
-<p>PHP 8.2 or later.</p>
-<h3>On host:</h3>
+<h3>On host</h3>
 <ul>
 <li>mysql-client or mariadb-client (for database tasks)</li>
 <li>PHP json extension</li>
 </ul>
-<h3>PHP packages:</h3>
+<h3>PHP packages</h3>
 <p>The plugin uses <code>symfony/process</code> and <code>symfony/yaml</code>. Current Matomo versions ship both. On a
 Matomo that does not, run <code>composer install --no-dev</code> in the plugin folder.</p>
 <h2>Install</h2>
 <p>Git clone the plugin into your plugins folder:</p>
-<pre><code>git clone https://github.com/digitalist-se/extratools.git ExtraTools</code></pre>
+<pre><code>git clone https://github.com/Digitalist-Open-Cloud/Matomo-Plugin-ExtraTools.git ExtraTools</code></pre>
 <h2>Config</h2>
 <p>Activate ExtraTools - in UI, or better - in the console:</p>
 <pre><code>console plugin:activate ExtraTools</code></pre>
@@ -58,7 +68,8 @@ Matomo that does not, run <code>composer install --no-dev</code> in the plugin f
 db_backup_path = "/var/www/html/tmp"</code></pre>
 <h3>Database SSL/TLS</h3>
 <p>The database commands (<code>database:backup</code>, <code>database:create</code>, <code>database:drop</code>,
-<code>database:import</code>) shell out to the <code>mysql</code>/<code>mysqldump</code>/<code>mysqladmin</code> clients. To
+<code>database:import</code>) shell out to the <code>mysql</code>/<code>mysqldump</code>/<code>mysqladmin</code> clients. <code>database:backup</code> uses
+<code>mariadb-dump</code> where there is no <code>mysqldump</code>. To
 connect over SSL/TLS they read the same SSL keys Matomo uses in the <code>[database]</code>
 section of <code>config.ini.php</code>:</p>
 <pre><code>[database]
@@ -71,8 +82,11 @@ ssl_cipher = ""
 ssl_no_verify = 1</code></pre>
 <p>Only <code>enable_ssl</code> is required to turn SSL on; the remaining keys are optional.
 Set <code>ssl_no_verify = 1</code> to require encryption without verifying the server
-certificate. For <code>matomo:install</code>, the same keys can be supplied via command
-line options (<code>--db-enable-ssl</code>, <code>--db-ssl-ca</code>, <code>--db-ssl-cert</code>, <code>--db-ssl-key</code>,
+certificate. The settings are written to a temporary client option file, and
+client specific options use the <code>loose-</code> prefix so they work with both the
+MySQL and MariaDB command line clients.</p>
+<p>For <code>matomo:install</code>, the same keys can be supplied via command line options
+(<code>--db-enable-ssl</code>, <code>--db-ssl-ca</code>, <code>--db-ssl-cert</code>, <code>--db-ssl-key</code>,
 <code>--db-ssl-ca-path</code>, <code>--db-ssl-cipher</code>, <code>--db-ssl-no-verify</code>), environment
 variables, or the <code>database</code> section of an install file.</p>
 <h2>Commands</h2>
@@ -85,14 +99,14 @@ variables, or the <code>database</code> section of an install file.</p>
 <h3><code>extra:clear-external-cache</code></h3>
 <p>Clears Matomo's cache entries from the configured external (Redis) cache
 backend using <code>SCAN</code>/<code>DEL</code> instead of <code>FLUSHDB</code>. Use this when the regular
-<code>cache:clear</code> appears to not clear the cache &mdash; this happens when Redis is
+<code>cache:clear</code> appears to not clear the cache — this happens when Redis is
 shared with other applications or the hosting provider disables/restricts
 <code>FLUSHDB</code>/<code>FLUSHALL</code>. Because it only deletes Matomo's own <code>matomocache_*</code>
 and <code>eagercache-*</code> keys, it is safe to run even if QueuedTracking's Redis
 queue (<code>trackingQueueV1*</code>/<code>QueuedTrackingLock*</code> keys) shares the same
-<code>database</code> as the cache &mdash; unlike <code>cache:clear</code> or a manual
-<code>redis-cli flushdb</code>, which would wipe the queue too. Does nothing
-(and exits successfully) if Redis is not the configured cache backend.</p>
+<code>database</code> as the cache — unlike <code>cache:clear</code> or a manual <code>redis-cli
+flushdb</code>, which would wipe the queue too. Does nothing (and exits
+successfully) if Redis is not the configured cache backend.</p>
 <h3><code>extra:config:get</code></h3>
 <p>Gets a section config.
 @todo - make this more like config:set - so you have more options.</p>
@@ -114,31 +128,18 @@ so if you already have a installation - it overwrites it.</p>
 <h3><code>matomo:install</code></h3>
 <p>To use matomo:install, you need ExtraTools to always be enabled, add <code>always_load_commands_from_plugin=ExtraTools</code> to <code>common.config.ini.php</code>.</p>
 <p>Here is how we do it in ad docker image build:</p>
-<pre><code class="language-bash">    echo "[General]" &gt; /var/www/html/config/common.config.ini.php; \
+<pre><code>    echo "[General]" &gt; /var/www/html/config/common.config.ini.php; \
     echo "always_load_commands_from_plugin=ExtraTools" &gt;&gt; /var/www/html/config/common.config.ini.php; \</code></pre>
 <p>Installs Matamo. Wipes the current installation - as default it uses settings in
 your config.ini.php file - but all values could be overridden with arguments or
 environment variables.</p>
+<p>The first site is created when a name is provided with <code>--first-site-name</code>,
+<code>MATOMO_FIRST_SITE_NAME</code>, or <code>Site.name</code> in the install file. Its URL is
+optional and can be set with <code>--first-site-url</code>, <code>MATOMO_FIRST_SITE_URL</code>, or
+<code>Site.url</code>. Install-file values take precedence.</p>
 <p>If you have a license for Matomo Premium plugins, set the environment variable <code>MATOMO_LICENSE</code> with the correct
 license token. The environment variable is set as a normal environment variable, in shell using export, in a
 docker-compose file, the environment array etc. If the variable is set, Matomo will have the license key set on install.</p>
-<h3><code>segment:admin</code></h3>
-<p>Administration of segments, only options right now is to delete or activate a segment, a deleted segment could later be activated again.</p>
-<h3><code>segment:list</code></h3>
-<p>List all segments, with ID, definition, date created and latest updated.</p>
-<h3><code>site:add</code></h3>
-<p>Adds a new site to track. If a site with the same name already exists, no site is added.</p>
-<h3><code>site:delete</code></h3>
-<p>Deletes a site with ID provided. If the site does not exist or cannot be deleted, the command
-says why and fails.</p>
-<h3><code>site:list</code></h3>
-<p>List sites, with the optional format argument - supported output is text(default), json and yaml.</p>
-<h3><code>site:url</code></h3>
-<p>Adds one or more URLs to a site. If they cannot be added, the command says why and fails.</p>
-<h3><code>visits:get</code></h3>
-<p>Get all archived visits, for one site or all. For a segment or all segments, for today, or another day etc.</p>
-<h3><code>customdimensions:configure-new-dimension</code></h3>
-<p>Configure a new custom dimension. BETA.</p>
 <h4>Requirements</h4>
 <p>Matomo needs a MySQL/MariaDB host, with a user setup that is allowed to drop
 that db.
@@ -146,41 +147,43 @@ The first user is created as a super user and it is need to have one to
 set up Matomo. If you do not add values in environment variables or options to
 matomo:install command, the user is named <code>admin</code>. There is no default password:
 give one with <code>--first-user-pass</code>, <code>MATOMO_FIRST_USER_PASSWORD</code> or the install file.</p>
-<p><code>matomo:install</code> can also be run against a database that is already in use, with
-<code>--do-not-drop-db</code>, for example when Matomo is updated. The updates of Matomo and its plugins
-that the database is waiting for are then run as well.
-The first site is created when a name is provided with <code>--first-site-name</code>,
-<code>MATOMO_FIRST_SITE_NAME</code>, or <code>Site.name</code> in the install file. Its URL is optional and can be
-set with <code>--first-site-url</code>, <code>MATOMO_FIRST_SITE_URL</code>, or <code>Site.url</code>. Install-file
-values take precedence.</p>
+<p>With <code>--do-not-drop-db</code> the database is used as it is: it is neither dropped nor created,
+and the <code>mysql</code> client is not needed. Use it when the database is made for you, as in a
+pipeline. In an empty database the tables are created. In a database that is already in use,
+for example when Matomo is updated, the updates of Matomo and its plugins that the database
+is waiting for are run as well.</p>
 <p>You could also use a json-file for configuration - like all the above
 mentioned - and for installing plugins. An example json-file could be found in
 the docs folder for this plugin.</p>
 <h4>Environment variables</h4>
 <p>Supported default environment variables from the official Matomo docker container:</p>
-<pre><code class="language-bash">MATOMO_DATABASE_HOST
+<pre><code>MATOMO_DATABASE_HOST
 MATOMO_DATABASE_PORT
 MATOMO_DATABASE_TABLES_PREFIX
 MATOMO_DATABASE_USERNAME
 MATOMO_DATABASE_PASSWORD
 MATOMO_DATABASE_DBNAME
 MATOMO_DATABASE_ADAPTER</code></pre>
-<p>These could be overridden with (historical reasons):</p>
-<pre><code class="language-bash">MATOMO_DB_HOST
-MATOMO_DB_PREFIX
-MATOMO_DB_USERNAME
-MATOMO_DB_PASSWORD
-MATOMO_DB_NAME</code></pre>
-<p>Non-default SSL environment variables:</p>
-<pre><code class="language-bash">MATOMO_DATABASE_ENABLE_SSL
+<p>Non-default:</p>
+<pre><code>MATOMO_DATABASE_COLLATION
+MATOMO_DATABASE_CHARSET
+MATOMO_DATABASE_ENABLE_SSL
 MATOMO_DATABASE_SSL_CA
 MATOMO_DATABASE_SSL_CERT
 MATOMO_DATABASE_SSL_KEY
 MATOMO_DATABASE_SSL_CA_PATH
 MATOMO_DATABASE_SSL_CIPHER
 MATOMO_DATABASE_SSL_NO_VERIFY</code></pre>
+<p>These could be overridden with (historical reasons):</p>
+<pre><code>MATOMO_DB_HOST
+MATOMO_DB_PREFIX
+MATOMO_DB_USERNAME
+MATOMO_DB_PASSWORD
+MATOMO_DB_NAME
+MATOMO_DB_COLLATION
+MATOMO_DB_CHARSET</code></pre>
 <p>Other environment variables:</p>
-<pre><code class="language-bash">MATOMO_FIRST_USER_NAME
+<pre><code>MATOMO_FIRST_USER_NAME
 MATOMO_FIRST_USER_EMAIL
 MATOMO_FIRST_USER_PASSWORD
 
@@ -191,7 +194,7 @@ MATOMO_LOG_TIMESTAMP (1)</code></pre>
 <h4>Installation preparation</h4>
 <p>If you have a config.ini.php in the config dir - delete it.
 Run:</p>
-<pre><code class="language-bash">console plugin:activate ExtraTools</code></pre>
+<pre><code>console plugin:activate ExtraTools</code></pre>
 <p>Then follow one of the Examples below.</p>
 <h4>Example install 1 (recommended)</h4>
 <pre><code>console matomo:install --install-file=install.json</code></pre>
@@ -217,27 +220,127 @@ Run:</p>
 <p>Highest number = takes over. If you have you mysql server settings in environment
 variables and provide the option --db-username=myuser, the latter is used for the
 db username.</p>
-<p>1) config.ini.php (created when you install the first time)
-2) Environment variable
-3) Option (matomo:install --db-username=myuser)
-4) File overrides (matom-install --install-file=install.json)</p>
+<ol>
+<li>config.ini.php (created when you install the first time)</li>
+<li>Environment variable</li>
+<li>Option (matomo:install --db-username=myuser)</li>
+<li>File overrides (matom-install --install-file=install.json)</li>
+</ol>
+<h3><code>segment:admin</code></h3>
+<p>Administration of segments, only options right now is to delete or activate a segment, a deleted segment could later be activated again.</p>
+<h3><code>segment:list</code></h3>
+<p>List all segments, with ID, definition, date created and latest updated.</p>
+<h3><code>segment:save</code></h3>
+<p>Adds a segment, or changes one when <code>--id</code> is given. A change that Matomo refuses, such as a
+definition it cannot read, is printed and the command returns a failure code.</p>
+<pre><code>./console segment:save --name="Swedish Firefox" --definition="browserCode==FF;countryCode==se"
+./console segment:save --id=3 --name="Firefox in Sweden"</code></pre>
+<p>Options:</p>
+<ul>
+<li><code>id</code> ID of the segment to change, as <code>segment:list</code> shows it. Without it a segment is added.</li>
+<li><code>name</code> Name of the segment. Needed for a new segment.</li>
+<li><code>definition</code> Definition of the segment, written as the <code>segment</code> parameter of the API. Needed for a new segment.</li>
+<li><code>site</code> ID of the only site the segment is for, or <code>all</code>. A new segment is for all sites.</li>
+<li><code>auto-archive</code> <code>true</code> to process the segment when archiving, <code>false</code> to process it when a report asks for it. A new segment has <code>false</code>. Matomo only allows <code>true</code> when archiving is not started by the browser.</li>
+</ul>
+<p>When changing a segment, an option that is left out keeps its value. A segment added here is
+seen by all users.</p>
+<h3><code>site:add</code></h3>
+<p>Adds a new site to track. If a site with the same name already exists, no site is added.</p>
+<p>A setting of the site is given with <code>--settings-value</code>, which can be repeated. A setting that
+holds a list is written as JSON:</p>
+<pre><code>./console site:add --name=Foo --settings-value='Live.disable_visitor_log=1' \
+  --settings-value='WebsiteMeasurable.excluded_referrers=["a.example","b.example"]'</code></pre>
+<h3><code>site:delete</code></h3>
+<p>Deletes a site with ID provided. If the site does not exist or cannot be deleted, the command
+says why and fails.</p>
+<h3><code>site:list</code></h3>
+<p>List sites, with the optional format argument - supported output is text(default), json and yaml.</p>
+<h3><code>site:url</code></h3>
+<p>Adds one or more URLs to a site. If they cannot be added, the command says why and fails.</p>
+<h3><code>visits:get</code></h3>
+<p>Get all archived visits, for one site or all. For a segment or all segments, for today, or another day etc.</p>
+<h3><code>customdimensions:configure-new-dimension</code></h3>
+<p>Configure a new custom dimension. BETA.</p>
+<h2>Pages</h2>
+<p>The pages are in the administration, under Extra Tools. All but the documentation are for super
+users only.</p>
+<h3>Phpinfo</h3>
+<p>Provides a phpinfo page in the admin section, for super users only. Access it via:
+Administration → Extra Tools → Phpinfo.</p>
+<p>This displays the PHP configuration information similar to <code>phpinfo()</code>. That includes
+environment variables, which can hold passwords.</p>
+<h3>Redis cache</h3>
+<p>Shows how Matomo's cache in Redis or Valkey is doing: the share of lookups that found a key,
+hits and misses, the number of keys, memory used, and evicted and expired keys. For super users
+only. Access it via:
+Administration → Extra Tools → Redis cache.</p>
+<p>Apart from the number of keys, the numbers are for the whole server since it started, so they
+include anything else that uses the same server, such as queued tracking. The page needs the
+cache backend to be <code>redis</code>, or <code>chained</code> with <code>redis</code> as one of the backends.</p>
+<h3>Invalidations</h3>
+<p>Shows what is waiting to be archived: how many invalidations there are and how long the oldest
+has waited, how many are in progress, and the time since <code>core:archive</code> last finished a full
+run. Below that the invalidations are counted by website, by period and by segment, and the 500
+that have waited longest are listed. For super users only, as the page covers every website.
+Access it via:
+Administration → Extra Tools → Invalidations.</p>
+<p>The list shows the segment (or "All visits"), with the plugin in brackets when the entry is for
+one plugin only, the period type, dates, and when it was invalidated.</p>
+<h3>PHP caches</h3>
+<p>Shows OPcache and APCu of the server that answers the request: hit rate, memory, cached
+scripts, interned strings, the JIT buffer, and how often the cache was restarted or emptied
+because it was full. For super users only. Access it via:
+Administration → Extra Tools → PHP caches.</p>
+<p>With several servers, each has its own caches, and so does the command line.</p>
+<h3>Performance check</h3>
+<p>Lists the settings that decide how much work Matomo does while a user waits for a page:
+archiving in the browser request, custom date ranges and segments that are archived in the
+request, the config cache, the cache backend, OPcache, development mode and the log level.
+Each one says what it is set to and whether to look at it. For super users only. Access it via:
+Administration → Extra Tools → Performance check.</p>
+<h3>Database queries</h3>
+<p>Shows the queries that run in the database at the moment the page is loaded, the longest
+running first, with the number of connections and the limit. For super users only, as a query
+can hold data of any website. Access it via:
+Administration → Extra Tools → Database queries.</p>
+<p>Without the <code>PROCESS</code> privilege, the database only tells about the connections of Matomo's own
+user.</p>
+<h3>Website activity</h3>
+<p>Shows how long ago each website had its last visit: in the last 24 hours, in the last 7 days,
+longer ago, or not at all in the raw data. The websites without visits in the last 24 hours are
+listed, the longest silence first. For super users only. Access it via:
+Administration → Extra Tools → Website activity.</p>
+<p>A website without visits in the raw data was never tracked, or its visits are older than the
+raw data is kept.</p>
+<h3>Accounts</h3>
+<p>Shows the accounts to review: super users with and without two-factor authentication, users
+who have not been seen for 90 days, and app tokens that were never used or never expire. For
+super users only. Access it via:
+Administration → Extra Tools → Accounts.</p>
 <h2>CAUTION!</h2>
 <ul>
 <li><code>matamo:install</code> wipes your current installation.</li>
-<li><code>database:drop</code> - as it says - drops the entire db, make a backup first if you
-want to save you data, and check if it's ok.</li>
+<li><code>database:drop</code> - as it says - drops the entire db, make a backup first if you want to save you data, and check if it's ok.</li>
 <li><code>database:import</code> - writes over your current database.</li>
 <li><code>site:delete</code> - really deletes a site you have setup in Matomo.</li>
 </ul>
 <p>This plugin comes with <strong>no</strong> guarantees. But it's free and open source.
 So, let's make it better!</p>
+<h2>Tested together with Matomo Helm chart</h2>
+<p>As the ExtraTools plugin is important part of our <a href="https://github.com/Digitalist-Open-Cloud/matomo-kubernetes" rel="noreferrer noopener" target="_blank">Matomo Helm chart</a>, new versions of this plugin are tested together with the latest release of the Helm chart with Github actions.</p>
 <h2>Version supported</h2>
-<p>This plugin requires Matomo >= 5.1.0, &lt; 6.0.0-b1.</p>
+<p>The versions of Matomo and PHP the plugin works with are in <code>plugin.json</code>.</p>
 <h2>Thank you!</h2>
-<p>This plugin is based on work done by <a href="https://github.com/nebev">Ben Evans</a> in
-<a href="https://github.com/nebev/piwik-cli-setup">https://github.com/nebev/piwik-cli-setup</a>, and also reusing code in Matomo
+<p>This plugin is based on work done by <a href="https://github.com/nebev" rel="noreferrer noopener" target="_blank">Ben Evans</a> in
+<a href="https://github.com/nebev/piwik-cli-setup" rel="noreferrer noopener" target="_blank">https://github.com/nebev/piwik-cli-setup</a>, and also reusing code in Matomo
 core.</p>
-
-</div>
+<h2>License</h2>
+<p>Copyright (C) Digitalist Open Cloud &lt;cloud@digitalist.com&gt;</p>
+<p>This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.</p>
+<p>This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more details.</p>
+<p>You should have received a copy of the GNU General Public License along with this program.  If not, see &lt;<a href="https://www.gnu.org/licenses/&gt;." rel="noreferrer noopener" target="_blank">https://www.gnu.org/licenses/&gt;.</a></p>
+{% endverbatim %}
+  </div>
 </div>
 {% endblock %}

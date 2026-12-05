@@ -1,5 +1,22 @@
 # Changelog
 
+## [5.4.8] - 2026-12-05
+
+## Added
+
+- The "Invalidations" page shows how many invalidations wait and how long the oldest has waited, how many are in progress, the time since the last archiving run, and counts by website, period and segment.
+- The start page of Extra Tools links to each page with a line about what it shows.
+- Pages under Administration → Extra Tools, for super users: "PHP caches" (OPcache and APCu), "Performance check" (settings that make a user wait for archiving), "Database queries" (what runs in the database now), "Website activity" (websites without recent visits) and "Accounts" (super users without two-factor authentication, users not seen for 90 days, app tokens never used or without expiry).
+
+## Changed
+
+- The start page, the documentation and the phpinfo page look like the other pages of the plugin.
+- The documentation page and `docs/index.md` have what the README has: every command and every page.
+
+## Fixed
+
+- `matomo:install` creates the first site when a name for it is given.
+
 ## [5.4.7] - 2026-12-05
 
 ## Fixed
