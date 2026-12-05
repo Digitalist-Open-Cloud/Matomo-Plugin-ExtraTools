@@ -21,6 +21,7 @@
 
 namespace Piwik\Plugins\ExtraTools\Lib;
 
+use Piwik\Archive\ArchiveInvalidator;
 use Piwik\Common;
 use Piwik\Db;
 
@@ -91,5 +92,45 @@ class Archivers
     public function countInvalidations(): int
     {
         return (int) Db::get()->fetchOne("SELECT COUNT(*) FROM " . $this->getTable());
+    }
+
+    /**
+     * @return array{total: int, oldest: ?string, in_progress: int, oldest_started: ?string} times in UTC
+     */
+    public function getSummary(): array
+    {
+        $row = Db::get()->fetchRow(
+            'SELECT COUNT(*) AS total, MIN(ts_invalidated) AS oldest, COALESCE(SUM(`status` = ?), 0) AS in_progress,
+                    MIN(IF(`status` = ?, ts_started, NULL)) AS oldest_started
+               FROM ' . $this->getTable(),
+            [ArchiveInvalidator::INVALIDATION_STATUS_IN_PROGRESS, ArchiveInvalidator::INVALIDATION_STATUS_IN_PROGRESS]
+        );
+
+        return [
+            'total' => (int) $row['total'],
+            'oldest' => $row['oldest'],
+            'in_progress' => (int) $row['in_progress'],
+            'oldest_started' => $row['oldest_started'],
+        ];
+    }
+
+    /**
+     * Counts the invalidations for each value of a column, the most first.
+     *
+     * @param string $column idsite, period or name
+     * @return array[] with value, count and oldest, the UTC time of the one that has waited longest
+     */
+    public function getCountsBy(string $column, int $limit): array
+    {
+        if (!in_array($column, ['idsite', 'period', 'name'], true)) {
+            throw new \InvalidArgumentException("Invalidations cannot be counted by $column");
+        }
+
+        $rows = Db::get()->fetchAll(
+            "SELECT `$column` AS value, COUNT(*) AS `count`, MIN(ts_invalidated) AS oldest FROM " . $this->getTable()
+            . " GROUP BY `$column` ORDER BY `count` DESC, `$column` LIMIT " . $limit
+        );
+
+        return array_map(fn ($row) => ['count' => (int) $row['count']] + $row, $rows);
     }
 }

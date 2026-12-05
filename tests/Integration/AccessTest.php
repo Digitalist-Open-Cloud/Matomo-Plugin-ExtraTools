@@ -53,7 +53,28 @@ class AccessTest extends IntegrationTestCase
             }
         }
 
-        $this->assertSame(['index', 'docs', 'phpinfo', 'invalidatedarchives', 'rediscache'], $actions);
+        $this->assertSame([
+            'index', 'docs', 'phpinfo', 'invalidatedarchives', 'phpcache', 'performance', 'databasequeries', 'websites',
+            'accounts', 'rediscache',
+        ], $actions);
+    }
+
+    /**
+     * @dataProvider getSuperUserPages
+     */
+    public function testAnAdminOfAWebsiteCannotOpenAPageForSuperUsers(string $action)
+    {
+        FakeAccess::clearAccess(false, [1]);
+
+        $this->expectException(NoAccessException::class);
+        (new Controller())->$action();
+    }
+
+    public function getSuperUserPages(): array
+    {
+        return [
+            ['invalidatedarchives'], ['rediscache'], ['phpcache'], ['performance'], ['databasequeries'], ['websites'], ['accounts'],
+        ];
     }
 
     /**

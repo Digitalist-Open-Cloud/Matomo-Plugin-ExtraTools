@@ -3,12 +3,43 @@
 {% block content %}
 <div class="card">
   <div class="card-content">
-    <div style="float:right">
-      <a style="text-decoration:none" href="https://digitalist.cloud/">
-        <img src="plugins/ExtraTools/assets/dot.png" height="40" alt="Digitalist Open Cloud" />
-      </a>
-    </div>
+    {% include '@ExtraTools/_style.twig' %}
     <h2>{{ 'ExtraTools_Invalidations'|translate }}</h2>
+    <div class="extraTools__tiles">
+      <div class="extraTools__tile">
+        <div class="extraTools__label">{{ 'ExtraTools_InvalidationsWaiting'|translate }}</div>
+        <div class="extraTools__value">{{ totalPretty }}</div>
+        {% if oldest %}<div class="extraTools__help">{{ 'ExtraTools_InvalidationsOldest'|translate(oldest) }}</div>{% endif %}
+      </div>
+      <div class="extraTools__tile{% if isStuck %} extraTools__tile--attention{% endif %}">
+        <div class="extraTools__label">{{ 'ExtraTools_InvalidationsInProgress'|translate }}</div>
+        <div class="extraTools__value">{{ inProgress }}</div>
+        {% if longestRunning %}<div class="extraTools__help">{{ 'ExtraTools_InvalidationsLongestRunning'|translate(longestRunning) }}</div>{% endif %}
+        {% if isStuck %}<div class="extraTools__help">{{ 'ExtraTools_InvalidationsStuck'|translate }}</div>{% endif %}
+      </div>
+      <div class="extraTools__tile">
+        <div class="extraTools__label">{{ 'ExtraTools_InvalidationsLastArchiving'|translate }}</div>
+        {% if lastArchiving %}
+          <div class="extraTools__value">{{ lastArchiving }}</div>
+          <div class="extraTools__help">{{ 'ExtraTools_InvalidationsLastArchivingHelp'|translate }}</div>
+        {% else %}
+          <div class="extraTools__help">{{ 'ExtraTools_InvalidationsLastArchivingNever'|translate }}</div>
+        {% endif %}
+      </div>
+    </div>
+    {% for title, rows in groups %}
+      {% if rows %}
+        <h3 class="extraTools__section">{{ title|translate }}</h3>
+        {% for row in rows %}
+          <div class="extraTools__row">
+            <div class="extraTools__name">{{ row.label }}</div>
+            <div class="extraTools__bar extraTools__bar--memory"><span style="width: {{ row.share }}%"></span></div>
+            <div class="extraTools__side">{{ row.count }}<div class="extraTools__help">{{ 'ExtraTools_InvalidationsOldest'|translate(row.oldest) }}</div></div>
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endfor %}
+    <h3 class="extraTools__section">{{ 'ExtraTools_InvalidationsList'|translate }}</h3>
     {% if total > archivers|length %}
       <p>{{ 'ExtraTools_InvalidationsShown'|translate(archivers|length, total) }}</p>
     {% endif %}

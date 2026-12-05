@@ -1,0 +1,81 @@
+{% extends 'admin.twig' %}
+
+{% block content %}
+<div class="card">
+  <div class="card-content">
+    {% include '@ExtraTools/_style.twig' %}
+    <h2>{{ 'ExtraTools_Accounts'|translate }}</h2>
+    {% if not hasTwoFactor %}<p>{{ 'ExtraTools_AccountsTwoFactorOff'|translate }}</p>{% endif %}
+    <div class="extraTools__tiles">
+      <div class="extraTools__tile">
+        <div class="extraTools__label">{{ 'ExtraTools_AccountsUsers'|translate }}</div>
+        <div class="extraTools__value">{{ accounts.users }}</div>
+        <div class="extraTools__help">{{ 'ExtraTools_AccountsPending'|translate(accounts.pending) }}</div>
+      </div>
+      <div class="extraTools__tile{% if accounts.super_users_without_two_factor %} extraTools__tile--attention{% endif %}">
+        <div class="extraTools__label">{{ 'ExtraTools_AccountsSuperUsers'|translate }}</div>
+        <div class="extraTools__value">{{ accounts.super_users|length }}</div>
+        <div class="extraTools__help">{{ 'ExtraTools_AccountsWithoutTwoFactor'|translate(accounts.super_users_without_two_factor) }}</div>
+      </div>
+      <div class="extraTools__tile">
+        <div class="extraTools__label">{{ 'ExtraTools_AccountsNoTwoFactor'|translate }}</div>
+        <div class="extraTools__value">{{ accounts.without_two_factor }}</div>
+        <div class="extraTools__help">{{ 'ExtraTools_AccountsNoTwoFactorHelp'|translate }}</div>
+      </div>
+      <div class="extraTools__tile">
+        <div class="extraTools__label">{{ 'ExtraTools_AccountsInactive'|translate(inactiveAfterDays) }}</div>
+        <div class="extraTools__value">{{ accounts.inactive|length }}</div>
+      </div>
+      <div class="extraTools__tile">
+        <div class="extraTools__label">{{ 'ExtraTools_AccountsTokens'|translate }}</div>
+        <div class="extraTools__value">{{ accounts.tokens }}</div>
+        <div class="extraTools__help">{{ 'ExtraTools_AccountsTokensHelp'|translate(accounts.tokens_never_used, accounts.tokens_without_expiry) }}</div>
+      </div>
+    </div>
+
+    <h3 class="extraTools__section">{{ 'ExtraTools_AccountsSuperUsers'|translate }}</h3>
+    {% for user in accounts.super_users %}
+      <div class="extraTools__row extraTools__row--text">
+        <div>
+          <div class="extraTools__name">{{ user.login }}</div>
+          <div class="extraTools__help">{{ user.ago ? 'ExtraTools_AccountsLastSeen'|translate(user.ago) : 'ExtraTools_AccountsNeverSeen'|translate }}</div>
+        </div>
+        <div class="extraTools__side">
+          {% if user.has_two_factor %}<span class="extraTools__badge">{{ 'ExtraTools_AccountsTwoFactor'|translate }}</span>
+          {% else %}<span class="extraTools__badge extraTools__badge--attention">{{ 'ExtraTools_AccountsNoTwoFactor'|translate }}</span>{% endif %}
+        </div>
+      </div>
+    {% endfor %}
+
+    <h3 class="extraTools__section">{{ 'ExtraTools_AccountsInactive'|translate(inactiveAfterDays) }}</h3>
+    {% for user in accounts.inactive|slice(0, maxShown) %}
+      <div class="extraTools__row extraTools__row--text">
+        <div class="extraTools__name">{{ user.login }}</div>
+        <div class="extraTools__side">
+          <span class="extraTools__badge extraTools__badge--muted">{{ user.ago ? 'ExtraTools_AccountsLastSeen'|translate(user.ago) : 'ExtraTools_AccountsNeverSeen'|translate }}</span>
+        </div>
+      </div>
+    {% else %}
+      <p>{{ 'ExtraTools_AccountsNothing'|translate }}</p>
+    {% endfor %}
+    {% if accounts.inactive|length > maxShown %}<p class="extraTools__help">{{ 'ExtraTools_MoreNotShown'|translate(accounts.inactive|length - maxShown) }}</p>{% endif %}
+
+    <h3 class="extraTools__section">{{ 'ExtraTools_AccountsTokensToReview'|translate }}</h3>
+    {% for token in accounts.tokens_to_review|slice(0, maxShown) %}
+      <div class="extraTools__row extraTools__row--text">
+        <div>
+          <div class="extraTools__name">{{ token.description|rawSafeDecoded }}</div>
+          <div class="extraTools__help">{{ token.login }} · {{ 'ExtraTools_AccountsTokenCreated'|translate(token.date_created) }}{% if token.ago %} · {{ 'ExtraTools_AccountsTokenLastUsed'|translate(token.ago) }}{% endif %}</div>
+        </div>
+        <div class="extraTools__side">
+          {% if token.never_used %}<span class="extraTools__badge extraTools__badge--note">{{ 'ExtraTools_AccountsTokenNeverUsed'|translate }}</span>{% endif %}
+          {% if token.without_expiry %}<span class="extraTools__badge extraTools__badge--muted">{{ 'ExtraTools_AccountsTokenNoExpiry'|translate }}</span>{% endif %}
+        </div>
+      </div>
+    {% else %}
+      <p>{{ 'ExtraTools_AccountsNothing'|translate }}</p>
+    {% endfor %}
+    {% if accounts.tokens_to_review|length > maxShown %}<p class="extraTools__help">{{ 'ExtraTools_MoreNotShown'|translate(accounts.tokens_to_review|length - maxShown) }}</p>{% endif %}
+  </div>
+</div>
+{% endblock %}

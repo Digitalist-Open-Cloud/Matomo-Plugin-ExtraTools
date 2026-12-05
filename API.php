@@ -30,24 +30,18 @@ class API extends \Piwik\Plugin\API
         $phpinfo = preg_replace('%^.*<body>(.*)</body>.*$%ms', '$1', $phpinfo);
         return "
     <style type='text/css'>
-        #phpinfo {}
         #phpinfo pre {margin: 0; font-family: monospace;}
-        #phpinfo a:link {color: #009; text-decoration: none; background-color: #fff;}
-        #phpinfo a:hover {text-decoration: underline;}
-        #phpinfo table {border-collapse: collapse; border: 0; width: 934px; box-shadow: 1px 2px 3px #ccc;}
-        #phpinfo .center {text-align: center;}
-        #phpinfo .center table {margin: 1em auto; text-align: left;}
-        #phpinfo .center th {text-align: center !important;}
-        #phpinfo td, th {border: 1px solid #666; font-size: 75%; vertical-align: baseline; padding: 4px 5px;}
-        #phpinfo h1 {font-size: 150%;}
-        #phpinfo h2 {font-size: 125%;}
-        #phpinfo .p {text-align: left;}
-        #phpinfo .e {background-color: #ccf; width: 300px; font-weight: bold;}
-        #phpinfo .h {background-color: #99c; font-weight: bold;}
-        #phpinfo .v {background-color: #ddd; max-width: 300px; overflow-x: auto; word-wrap: break-word;}
-        #phpinfo .v i {color: #999;}
-        #phpinfo img {float: right; border: 0;}
-        #phpinfo hr {width: 934px; background-color: #ccc; border: 0; height: 1px;}
+        #phpinfo table {border-collapse: collapse; border: 0; width: 100%; table-layout: fixed; margin: 8px 0 24px;}
+        #phpinfo td, #phpinfo th {border: 0; border-bottom: 1px solid #eee; font-size: 13px; vertical-align: baseline;
+            padding: 8px; overflow-wrap: anywhere;}
+        #phpinfo h1 {font-size: 18px; margin: 32px 0 8px;}
+        #phpinfo h2 {font-size: 18px; margin: 32px 0 8px;}
+        #phpinfo .h h1 {margin: 0;}
+        #phpinfo .e {width: 30%; font-weight: 500;}
+        #phpinfo .h, #phpinfo th {background-color: #f7f7f7; font-weight: 500; text-align: left;}
+        #phpinfo .v {font-family: monospace; font-size: 12px;}
+        #phpinfo .v i {color: #666;}
+        #phpinfo img, #phpinfo hr {display: none;}
     </style>
     <div id='phpinfo'>
         $phpinfo

@@ -1,10 +1,24 @@
 # Extra Tools (for Matomo)
 
-Some extra cli commands to help with maintaining Matomo. Also providing an phpinfo page in the admin part.
-Introducing new console commands:
+Console commands that help with installing and maintaining Matomo, and pages in the administration
+that tell what an installation is doing.
+
+The pages, under Administration → Extra Tools:
+
+- Phpinfo
+- Invalidations
+- Redis cache
+- PHP caches
+- Performance check
+- Database queries
+- Website activity
+- Accounts
+
+The console commands:
 
 - `archive:list`
 - `extra:bootstrap`
+- `extra:clear-external-cache`
 - `extra:config:get`
 - `database:backup`
 - `database:create`
@@ -15,6 +29,7 @@ Introducing new console commands:
 - `matomo:install`
 - `segment:admin`
 - `segment:list`
+- `segment:save`
 - `site:add`
 - `site:delete`
 - `site:list`
@@ -28,8 +43,6 @@ The main reason to doing this plugin was to get automatic installs to work with 
 and version controlled deliveries with configuration in json or yaml.
 
 ## Dependencies
-
-PHP 8.2 or later.
 
 ### On host
 
@@ -46,7 +59,7 @@ Matomo that does not, run `composer install --no-dev` in the plugin folder.
 Git clone the plugin into your plugins folder:
 
 ```sh
-git clone https://github.com/digitalist-se/extratools.git ExtraTools
+git clone https://github.com/Digitalist-Open-Cloud/Matomo-Plugin-ExtraTools.git ExtraTools
 ```
 
 ## Config
@@ -122,8 +135,8 @@ shared with other applications or the hosting provider disables/restricts
 and `eagercache-*` keys, it is safe to run even if QueuedTracking's Redis
 queue (`trackingQueueV1*`/`QueuedTrackingLock*` keys) shares the same
 `database` as the cache — unlike `cache:clear` or a manual `redis-cli
-flushdb`, which would wipe the queue too. Does nothing (and exits successfully) if Redis is not
-the configured cache backend.
+flushdb`, which would wipe the queue too. Does nothing (and exits
+successfully) if Redis is not the configured cache backend.
 
 ### `extra:config:get`
 
@@ -181,76 +194,6 @@ If you have a license for Matomo Premium plugins, set the environment variable `
 license token. The environment variable is set as a normal environment variable, in shell using export, in a
 docker-compose file, the environment array etc. If the variable is set, Matomo will have the license key set on install.
 
-### `segment:admin`
-
-Administration of segments, only options right now is to delete or activate a segment, a deleted segment could later be activated again.
-
-### `segment:list`
-
-List all segments, with ID, definition, date created and latest updated.
-
-### `site:add`
-
-Adds a new site to track. If a site with the same name already exists, no site is added.
-
-A setting of the site is given with `--settings-value`, which can be repeated. A setting that
-holds a list is written as JSON:
-
-```sh
-./console site:add --name=Foo --settings-value='Live.disable_visitor_log=1' \
-  --settings-value='WebsiteMeasurable.excluded_referrers=["a.example","b.example"]'
-```
-
-### `site:delete`
-
-Deletes a site with ID provided. If the site does not exist or cannot be deleted, the command
-says why and fails.
-
-### `site:list`
-
-List sites, with the optional format argument - supported output is text(default), json and yaml.
-
-### `site:url`
-
-Adds one or more URLs to a site. If they cannot be added, the command says why and fails.
-
-### `visits:get`
-
-Get all archived visits, for one site or all. For a segment or all segments, for today, or another day etc.
-
-### `customdimensions:configure-new-dimension`
-
-Configure a new custom dimension. BETA.
-
-### phpinfo page
-
-Provides a phpinfo page in the admin section, for super users only. Access it via:
-Administration → Extra Tools → Phpinfo.
-
-This displays the PHP configuration information similar to `phpinfo()`. That includes
-environment variables, which can hold passwords.
-
-### Redis cache
-
-Shows how Matomo's cache in Redis or Valkey is doing: the share of lookups that found a key,
-hits and misses, the number of keys, memory used, and evicted and expired keys. For super users
-only. Access it via:
-Administration → Extra Tools → Redis cache.
-
-Apart from the number of keys, the numbers are for the whole server since it started, so they
-include anything else that uses the same server, such as queued tracking. The page needs the
-cache backend to be `redis`, or `chained` with `redis` as one of the backends.
-
-### Invalidated Archives
-
-Lists invalidated archive entries from the database. This helps you see which archives
-have been invalidated and need to be re-processed by the archiver. For super users only, as the
-list covers every website. Access it via:
-Administration → Extra Tools → Invalidations.
-
-Shows the segment (or "All visits"), with the plugin in brackets when the entry is for one
-plugin only, the period type, dates, and when it was invalidated.
-
 #### Requirements
 
 Matomo needs a MySQL/MariaDB host, with a user setup that is allowed to drop
@@ -265,8 +208,6 @@ and the `mysql` client is not needed. Use it when the database is made for you, 
 pipeline. In an empty database the tables are created. In a database that is already in use,
 for example when Matomo is updated, the updates of Matomo and its plugins that the database
 is waiting for are run as well.
-Matomo also creates a first site to track, this also has default values that
-you could override with environment variables or options.
 
 You could also use a json-file for configuration - like all the above
 mentioned - and for installing plugins. An example json-file could be found in
@@ -380,6 +321,148 @@ db username.
 3. Option (matomo:install --db-username=myuser)
 4. File overrides (matom-install --install-file=install.json)
 
+### `segment:admin`
+
+Administration of segments, only options right now is to delete or activate a segment, a deleted segment could later be activated again.
+
+### `segment:list`
+
+List all segments, with ID, definition, date created and latest updated.
+
+### `segment:save`
+
+Adds a segment, or changes one when `--id` is given. A change that Matomo refuses, such as a
+definition it cannot read, is printed and the command returns a failure code.
+
+```sh
+./console segment:save --name="Swedish Firefox" --definition="browserCode==FF;countryCode==se"
+./console segment:save --id=3 --name="Firefox in Sweden"
+```
+
+Options:
+
+- `id` ID of the segment to change, as `segment:list` shows it. Without it a segment is added.
+- `name` Name of the segment. Needed for a new segment.
+- `definition` Definition of the segment, written as the `segment` parameter of the API. Needed for a new segment.
+- `site` ID of the only site the segment is for, or `all`. A new segment is for all sites.
+- `auto-archive` `true` to process the segment when archiving, `false` to process it when a report asks for it. A new segment has `false`. Matomo only allows `true` when archiving is not started by the browser.
+
+When changing a segment, an option that is left out keeps its value. A segment added here is
+seen by all users.
+
+### `site:add`
+
+Adds a new site to track. If a site with the same name already exists, no site is added.
+
+A setting of the site is given with `--settings-value`, which can be repeated. A setting that
+holds a list is written as JSON:
+
+```sh
+./console site:add --name=Foo --settings-value='Live.disable_visitor_log=1' \
+  --settings-value='WebsiteMeasurable.excluded_referrers=["a.example","b.example"]'
+```
+
+### `site:delete`
+
+Deletes a site with ID provided. If the site does not exist or cannot be deleted, the command
+says why and fails.
+
+### `site:list`
+
+List sites, with the optional format argument - supported output is text(default), json and yaml.
+
+### `site:url`
+
+Adds one or more URLs to a site. If they cannot be added, the command says why and fails.
+
+### `visits:get`
+
+Get all archived visits, for one site or all. For a segment or all segments, for today, or another day etc.
+
+### `customdimensions:configure-new-dimension`
+
+Configure a new custom dimension. BETA.
+
+## Pages
+
+The pages are in the administration, under Extra Tools. All but the documentation are for super
+users only.
+
+### Phpinfo
+
+Provides a phpinfo page in the admin section, for super users only. Access it via:
+Administration → Extra Tools → Phpinfo.
+
+This displays the PHP configuration information similar to `phpinfo()`. That includes
+environment variables, which can hold passwords.
+
+### Redis cache
+
+Shows how Matomo's cache in Redis or Valkey is doing: the share of lookups that found a key,
+hits and misses, the number of keys, memory used, and evicted and expired keys. For super users
+only. Access it via:
+Administration → Extra Tools → Redis cache.
+
+Apart from the number of keys, the numbers are for the whole server since it started, so they
+include anything else that uses the same server, such as queued tracking. The page needs the
+cache backend to be `redis`, or `chained` with `redis` as one of the backends.
+
+### Invalidations
+
+Shows what is waiting to be archived: how many invalidations there are and how long the oldest
+has waited, how many are in progress, and the time since `core:archive` last finished a full
+run. Below that the invalidations are counted by website, by period and by segment, and the 500
+that have waited longest are listed. For super users only, as the page covers every website.
+Access it via:
+Administration → Extra Tools → Invalidations.
+
+The list shows the segment (or "All visits"), with the plugin in brackets when the entry is for
+one plugin only, the period type, dates, and when it was invalidated.
+
+### PHP caches
+
+Shows OPcache and APCu of the server that answers the request: hit rate, memory, cached
+scripts, interned strings, the JIT buffer, and how often the cache was restarted or emptied
+because it was full. For super users only. Access it via:
+Administration → Extra Tools → PHP caches.
+
+With several servers, each has its own caches, and so does the command line.
+
+### Performance check
+
+Lists the settings that decide how much work Matomo does while a user waits for a page:
+archiving in the browser request, custom date ranges and segments that are archived in the
+request, the config cache, the cache backend, OPcache, development mode and the log level.
+Each one says what it is set to and whether to look at it. For super users only. Access it via:
+Administration → Extra Tools → Performance check.
+
+### Database queries
+
+Shows the queries that run in the database at the moment the page is loaded, the longest
+running first, with the number of connections and the limit. For super users only, as a query
+can hold data of any website. Access it via:
+Administration → Extra Tools → Database queries.
+
+Without the `PROCESS` privilege, the database only tells about the connections of Matomo's own
+user.
+
+### Website activity
+
+Shows how long ago each website had its last visit: in the last 24 hours, in the last 7 days,
+longer ago, or not at all in the raw data. The websites without visits in the last 24 hours are
+listed, the longest silence first. For super users only. Access it via:
+Administration → Extra Tools → Website activity.
+
+A website without visits in the raw data was never tracked, or its visits are older than the
+raw data is kept.
+
+### Accounts
+
+Shows the accounts to review: super users with and without two-factor authentication, users
+who have not been seen for 90 days, and app tokens that were never used or never expire. For
+super users only. Access it via:
+Administration → Extra Tools → Accounts.
+
 ## CAUTION!
 
 - `matamo:install` wipes your current installation.
@@ -391,9 +474,13 @@ db username.
 This plugin comes with **no** guarantees. But it's free and open source.
 So, let's make it better!
 
+## Tested together with Matomo Helm chart
+
+As the ExtraTools plugin is important part of our [Matomo Helm chart](https://github.com/Digitalist-Open-Cloud/matomo-kubernetes), new versions of this plugin are tested together with the latest release of the Helm chart with Github actions.
+
 ## Version supported
 
-This plugin requires Matomo >= 5.1.0, < 6.0.0-b1.
+The versions of Matomo and PHP the plugin works with are in `plugin.json`.
 
 ## Thank you!
 
@@ -401,31 +488,12 @@ This plugin is based on work done by [Ben Evans](https://github.com/nebev) in
 https://github.com/nebev/piwik-cli-setup, and also reusing code in Matomo
 core.
 
-## Tests
+## License
 
-How to run tests.
+Copyright (C) Digitalist Open Cloud <cloud@digitalist.com>
 
-### PHPstan
+This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
 
-```sh
-docker-compose exec matomo bash -c "/var/www/html/plugins/ExtraTools/vendor/bin/phpstan analyze -c /var/www/html/plugins/ExtraTools/tests/phpstan.neon  --level=0 plugins/ExtraTools/"
-```
+This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more details.
 
-### Phpunit
-
-```sh
-docker-compose up -d
-docker-compose exec --user=root matomo bash -c  "cd plugins/ExtraTools && composer install --no-interaction --no-progress"
-docker-compose exec matomo ./console matomo:install --install-file=/var/www/html/config/install.json --force
-docker-compose exec matomo ./console site:add --name=Foo --urls=https://foo.bar
-docker-compose exec matomo touch /var/www/html/.gitmodules
-docker-compose exec matomo ./console development:enable
-docker-compose exec matomo ./console config:set --section=tests --key=http_host --value=web
-docker-compose exec matomo ./console config:set --section=tests --key=request_uri --value=/
-docker-compose exec matomo ./console config:set --section=database_tests --key=host --value=db
-docker-compose exec matomo ./console config:set --section=database_tests --key=username --value=root
-docker-compose exec matomo ./console config:set --section=database_tests --key=password --value=root
-docker-compose exec matomo ./console config:set --section=database_tests --key=dbname --value=matomo_test
-docker-compose exec matomo ./console config:set --section=database_tests --key=tables_prefix --value=""
-docker-compose exec matomo /var/www/html/plugins/ExtraTools/vendor/bin/phpunit -c plugins/ExtraTools/tests/phpunit.xml --coverage-text --testdox --log-junit report.xml
-```
+You should have received a copy of the GNU General Public License along with this program.  If not, see <https://www.gnu.org/licenses/>.
