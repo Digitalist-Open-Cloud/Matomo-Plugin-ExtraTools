@@ -1,10 +1,14 @@
 # Changelog
 
-## Unreleased
+## [6.0.0] - 2026-12-14
 
 ## Changed
 
 - Requires Matomo 6.
+
+## Fixed
+
+- `visits:get` says that there are no sites when Matomo has none, where it failed before.
 
 ## [5.4.5] - 2026-11-25
 

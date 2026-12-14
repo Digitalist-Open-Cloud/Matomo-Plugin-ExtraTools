@@ -69,7 +69,11 @@ To run:
         }
 
         $siteIds = SitesManagerAPI::getInstance()->getAllSitesId();
-        $id = $siteIds['0'];
+        if ($siteIds === []) {
+            $output->writeln('There are no sites.');
+            return 1;
+        }
+        $id = $siteIds[0];
         if (isset($single)) {
             if (!in_array($single, $siteIds)) {
                 $output->writeln('site id looks to be invalid.');
