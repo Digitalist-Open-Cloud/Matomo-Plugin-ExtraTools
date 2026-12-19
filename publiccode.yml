@@ -1,0 +1,45 @@
+publiccodeYmlVersion: "0"
+
+name: "Extra Tools"
+url: "https://github.com/Digitalist-Open-Cloud/Matomo-Plugin-ExtraTools"
+platforms:
+  - web
+categories:
+  - it-management
+developmentStatus: stable
+softwareType: addon
+
+organisation:
+  uri: "https://digitalist.cloud"
+  name: Digitalist Open Cloud
+
+description:
+  en:
+    shortDescription: "Console commands for installing and maintaining Matomo, and administration pages that tell what an installation is doing."
+    longDescription: |
+      Extra Tools is a plugin for Matomo for those who run it. It adds console commands that
+      install Matomo without the web installer, back up, create, drop and import the database,
+      read the configuration and clear caches. It also adds pages in the administration that
+      show PHP information, report invalidations, the Redis cache, PHP caches, database
+      queries, website activity and accounts.
+    features:
+      - "Install Matomo from the command line"
+      - "Back up, create, drop and import the database"
+      - "Read configuration values from the console"
+      - "Pages for invalidations, caches and database queries"
+      - "A performance check of the installation"
+
+legal:
+  license: GPL-3.0-or-later
+
+maintenance:
+  type: internal
+  contacts:
+    - name: Digitalist Open Cloud
+      email: cloud@digitalist.com
+
+localisation:
+  localisationReady: true
+  availableLanguages:
+    - en
+    - sv
