@@ -1,0 +1,43 @@
+{% extends 'admin.twig' %}
+
+{% block content %}
+<div class="card">
+  <div class="card-content">
+    {% include '@ExtraTools/_style.twig' %}
+    <h2>{{ 'ExtraTools_DatabaseQueries'|translate }}</h2>
+    <div class="extraTools__tiles">
+      <div class="extraTools__tile">
+        <div class="extraTools__label">{{ 'ExtraTools_DatabaseQueriesRunning'|translate }}</div>
+        <div class="extraTools__value">{{ database.queries|length }}</div>
+      </div>
+      <div class="extraTools__tile">
+        <div class="extraTools__label">{{ 'ExtraTools_DatabaseQueriesLongest'|translate }}</div>
+        <div class="extraTools__value">{{ database.longest_pretty }}</div>
+      </div>
+      <div class="extraTools__tile">
+        <div class="extraTools__label">{{ 'ExtraTools_DatabaseQueriesConnections'|translate }}</div>
+        <div class="extraTools__value">{{ database.connections }}</div>
+        {% if database.connection_rate is not null %}
+          <div class="extraTools__bar extraTools__bar--memory"><span style="width: {{ database.connection_rate * 100 }}%"></span></div>
+          <div class="extraTools__help">{{ 'ExtraTools_RedisCacheMemoryOf'|translate(database.max_connections) }}</div>
+        {% endif %}
+      </div>
+    </div>
+    {% for query in database.queries %}
+      <div class="extraTools__row">
+        <div>
+          <div class="extraTools__name">{{ query.seconds_pretty }}</div>
+          <div class="extraTools__help">{{ 'ExtraTools_DatabaseQueriesBy'|translate(query.user, query.host) }}{% if query.state %} · {{ query.state }}{% endif %}</div>
+        </div>
+        <div style="grid-column: 2 / -1">
+          <div class="extraTools__bar extraTools__bar--memory"><span style="width: {{ query.share }}%"></span></div>
+          <pre class="extraTools__code">{{ query.query }}</pre>
+        </div>
+      </div>
+    {% else %}
+      <p>{{ 'ExtraTools_DatabaseQueriesNone'|translate }}</p>
+    {% endfor %}
+    <p class="extraTools__help" style="margin-top: 16px">{{ 'ExtraTools_DatabaseQueriesScope'|translate }}</p>
+  </div>
+</div>
+{% endblock %}

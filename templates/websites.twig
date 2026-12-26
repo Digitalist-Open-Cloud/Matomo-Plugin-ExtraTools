@@ -1,0 +1,60 @@
+{% extends 'admin.twig' %}
+
+{% block content %}
+<div class="card">
+  <div class="card-content">
+    {% include '@ExtraTools/_style.twig' %}
+    <h2>{{ 'ExtraTools_Websites'|translate }}</h2>
+    {% set parts = {
+      'active': 'ExtraTools_WebsitesActive'|translate,
+      'quiet': 'ExtraTools_WebsitesQuiet'|translate(silentAfterDays),
+      'silent': 'ExtraTools_WebsitesSilent'|translate(silentAfterDays),
+      'no_data': 'ExtraTools_WebsitesNoData'|translate
+    } %}
+    <div class="extraTools__tiles">
+      <div class="extraTools__tile extraTools__tile--wide">
+        <div class="extraTools__label">{{ 'ExtraTools_WebsitesTotal'|translate(websites.total) }}</div>
+        {% if websites.total %}
+          <div class="extraTools__stack" role="img" aria-label="{% for key, label in parts %}{{ label }}: {{ websites[key] }}. {% endfor %}">
+            {% for key, label in parts %}<span class="extraTools__{{ key|replace({'_': ''}) }}" style="width: {{ websites[key] / websites.total * 100 }}%" title="{{ label }}: {{ websites[key] }}"></span>{% endfor %}
+          </div>
+        {% endif %}
+        <div class="extraTools__legend">
+          {% for key, label in parts %}
+            <span><span class="extraTools__dot extraTools__{{ key|replace({'_': ''}) }}"></span>{{ label }}: <strong>{{ websites[key] }}</strong></span>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <h3 class="extraTools__section">{{ 'ExtraTools_WebsitesWaiting'|translate }}</h3>
+    {% for site in websites.waiting|slice(0, maxShown) %}
+      <div class="extraTools__row extraTools__row--text">
+        <div>
+          <div class="extraTools__name">{{ site.name|rawSafeDecoded }} ({{ site.idsite }})</div>
+          <div class="extraTools__help">{{ site.main_url }}</div>
+        </div>
+        <div class="extraTools__side">
+          <span class="extraTools__badge extraTools__badge--{{ site.is_silent ? 'attention' : 'note' }}">{{ 'ExtraTools_Ago'|translate(site.ago) }}</span>
+          <div class="extraTools__help">{{ site.last_visit }} UTC</div>
+        </div>
+      </div>
+    {% else %}
+      <p>{{ 'ExtraTools_WebsitesAllActive'|translate }}</p>
+    {% endfor %}
+    {% if websites.waiting|length > maxShown %}<p class="extraTools__help">{{ 'ExtraTools_MoreNotShown'|translate(websites.waiting|length - maxShown) }}</p>{% endif %}
+
+    {% if websites.without_data %}
+      <h3 class="extraTools__section">{{ 'ExtraTools_WebsitesNoData'|translate }}</h3>
+      <p class="extraTools__help">{{ 'ExtraTools_WebsitesNoDataHelp'|translate }}</p>
+      {% for site in websites.without_data|slice(0, maxShown) %}
+        <div class="extraTools__row extraTools__row--text">
+          <div class="extraTools__name">{{ site.name|rawSafeDecoded }} ({{ site.idsite }})</div>
+          <div class="extraTools__help">{{ site.main_url }}</div>
+        </div>
+      {% endfor %}
+      {% if websites.without_data|length > maxShown %}<p class="extraTools__help">{{ 'ExtraTools_MoreNotShown'|translate(websites.without_data|length - maxShown) }}</p>{% endif %}
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
