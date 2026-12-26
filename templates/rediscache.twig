@@ -1,0 +1,60 @@
+{% extends 'admin.twig' %}
+
+{% block content %}
+<div class="card">
+  <div class="card-content">
+    {% include '@ExtraTools/_style.twig' %}
+    <h2>{{ 'ExtraTools_RedisCache'|translate }}</h2>
+    {% if not isUsed %}
+      <p>{{ 'ExtraTools_RedisCacheNotUsed'|translate }}</p>
+    {% elseif error %}
+      <p>{{ 'ExtraTools_RedisCacheError'|translate(error) }}</p>
+    {% else %}
+      <div class="extraTools__tiles">
+        <div class="extraTools__tile extraTools__tile--wide">
+          <div class="extraTools__label">{{ 'ExtraTools_RedisCacheHitRate'|translate }}</div>
+          {% if cache.hit_rate is null %}
+            <div class="extraTools__help">{{ 'ExtraTools_RedisCacheNoLookups'|translate }}</div>
+          {% else %}
+            <div class="extraTools__value">{{ (cache.hit_rate * 100)|round(1) }}%</div>
+            <div class="extraTools__bar" role="img" aria-label="{{ 'ExtraTools_RedisCacheHitRate'|translate }} {{ (cache.hit_rate * 100)|round(1) }}%">
+              <span style="width: {{ cache.hit_rate * 100 }}%"></span>
+            </div>
+            <div class="extraTools__legend">
+              <span>{{ 'ExtraTools_RedisCacheHits'|translate(cache.hits_pretty) }}</span>
+              <span>{{ 'ExtraTools_RedisCacheMisses'|translate(cache.misses_pretty) }}</span>
+            </div>
+          {% endif %}
+        </div>
+        <div class="extraTools__tile">
+          <div class="extraTools__label">{{ 'ExtraTools_RedisCacheKeys'|translate }}</div>
+          <div class="extraTools__value">{{ cache.keys_pretty }}</div>
+          <div class="extraTools__help">{{ 'ExtraTools_RedisCacheKeysHelp'|translate(cache.database) }}</div>
+        </div>
+        <div class="extraTools__tile">
+          <div class="extraTools__label">{{ 'ExtraTools_RedisCacheMemory'|translate }}</div>
+          <div class="extraTools__value">{{ cache.used_memory_pretty }}</div>
+          {% if cache.memory_rate is null %}
+            <div class="extraTools__help">{{ 'ExtraTools_RedisCacheMemoryNoLimit'|translate }}</div>
+          {% else %}
+            <div class="extraTools__bar extraTools__bar--memory"><span style="width: {{ cache.memory_rate * 100 }}%"></span></div>
+            <div class="extraTools__help">{{ 'ExtraTools_RedisCacheMemoryOf'|translate(cache.max_memory_pretty) }}</div>
+          {% endif %}
+        </div>
+        <div class="extraTools__tile">
+          <div class="extraTools__label">{{ 'ExtraTools_RedisCacheEvicted'|translate }}</div>
+          <div class="extraTools__value">{{ cache.evicted_keys_pretty }}</div>
+          <div class="extraTools__help">{{ 'ExtraTools_RedisCacheEvictedHelp'|translate(cache.eviction_policy) }}</div>
+        </div>
+        <div class="extraTools__tile">
+          <div class="extraTools__label">{{ 'ExtraTools_RedisCacheExpired'|translate }}</div>
+          <div class="extraTools__value">{{ cache.expired_keys_pretty }}</div>
+          <div class="extraTools__help">{{ 'ExtraTools_RedisCacheExpiredHelp'|translate }}</div>
+        </div>
+      </div>
+      <p>{{ 'ExtraTools_RedisCacheServer'|translate(cache.server, cache.uptime_pretty, cache.clients_pretty, cache.commands_per_second_pretty) }}</p>
+      <p class="extraTools__help">{{ 'ExtraTools_RedisCacheScope'|translate }}</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -37,4 +37,20 @@ class ArchiversTest extends IntegrationTestCase
         $this->assertSame($unknown, $archivers->getLabel("done$unknown"), 'the segment was deleted');
         $this->assertSame('something else', $archivers->getLabel('something else'));
     }
+
+    public function testALimitGivesTheInvalidationsThatHaveWaitedLongest()
+    {
+        $table = Common::prefixTable('archive_invalidations');
+        foreach (['2024-01-03', '2024-01-01', '2024-01-02'] as $day) {
+            Db::query(
+                "INSERT INTO `$table` (name, idsite, date1, date2, period, ts_invalidated) VALUES ('done', 1, ?, ?, 1, ?)",
+                [$day, $day, "$day 00:00:00"]
+            );
+        }
+        $archivers = new Archivers();
+
+        $this->assertSame(['2024-01-01', '2024-01-02'], array_column($archivers->getAllInvalidations(2), 'date1'));
+        $this->assertCount(3, $archivers->getAllInvalidations());
+        $this->assertSame(3, $archivers->countInvalidations());
+    }
 }

@@ -1,5 +1,11 @@
 # Changelog
 
+## [6.1.0] - 2026-12-26
+
+## Added
+
+- What versions 5.4.6 to 5.4.9 added, changed and fixed, listed under those versions below.
+
 ## [6.0.0] - 2026-12-14
 
 ## Changed
@@ -9,6 +15,39 @@
 ## Fixed
 
 - `visits:get` says that there are no sites when Matomo has none, where it failed before.
+
+## [5.4.9] - 2026-12-05
+
+## Fixed
+
+- `matomo:install` creates the first site when a name for it is given.
+- `matomo:install` no longer fails with "Table 'custom_dimensions' doesn't exist" when it creates the first site of a new installation.
+- `matomo:install` no longer ends with a warning when the install file has no `Config` section.
+
+## [5.4.8] - 2026-12-05
+
+## Added
+
+- The "Invalidations" page shows how many invalidations wait and how long the oldest has waited, how many are in progress, the time since the last archiving run, and counts by website, period and segment.
+- The start page of Extra Tools links to each page with a line about what it shows.
+- Pages under Administration → Extra Tools, for super users: "PHP caches" (OPcache and APCu), "Performance check" (settings that make a user wait for archiving), "Database queries" (what runs in the database now), "Website activity" (websites without recent visits) and "Accounts" (super users without two-factor authentication, users not seen for 90 days, app tokens never used or without expiry).
+
+## Changed
+
+- The start page, the documentation and the phpinfo page look like the other pages of the plugin.
+- The documentation page and `docs/index.md` have what the README has: every command and every page.
+
+## [5.4.7] - 2026-12-05
+
+## Fixed
+
+- The "Invalidations" page shows the 500 invalidations that have waited longest and tells how many there are, instead of loading every one, which took minutes and much memory on a site with many of them.
+
+## [5.4.6] - 2026-12-04
+
+## Added
+
+- A "Redis cache" page under Administration → Extra Tools, for super users: hit rate, hits and misses, keys, memory, and evicted and expired keys of the Redis or Valkey server that holds Matomo's cache.
 
 ## [5.4.5] - 2026-11-25
 

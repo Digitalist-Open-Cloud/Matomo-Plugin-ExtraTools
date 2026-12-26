@@ -110,6 +110,7 @@ class Install
         if ($isExistingDatabase) {
             $this->updateExistingDatabase();
         }
+        $this->createFirstSite();
         $this->writeConfig();
         # Enable sending emails after install
         $this->config->General['emails_enabled'] = 1;
@@ -354,6 +355,47 @@ class Install
     }
 
     /**
+     * Creates the configured first site, if it does not already exist.
+     */
+    protected function createFirstSite(): void
+    {
+        $siteConfig = [
+            'name' => $this->options['first-site-name'] ?? null,
+            'url' => $this->options['first-site-url'] ?? null,
+        ];
+        $fileConfig = $this->fileconfig->Config ?? [];
+        if (isset($fileConfig['Site'])) {
+            foreach (['name', 'url'] as $key) {
+                if (isset($fileConfig['Site'][$key])) {
+                    $siteConfig[$key] = $fileConfig['Site'][$key];
+                }
+            }
+        }
+
+        if (empty($siteConfig['name'])) {
+            return;
+        }
+
+        // The plugins were made before the database was configured, and some took the table prefix then.
+        Manager::getInstance()->unloadPlugins();
+        Manager::getInstance()->loadActivatedPlugins();
+
+        $urls = $siteConfig['url'];
+        if (is_string($urls)) {
+            $urls = array_values(array_filter(array_map('trim', explode(',', $urls))));
+            $urls = $urls ?: null;
+        }
+
+        $site = new Site([
+            'siteName' => $siteConfig['name'],
+            'urls' => $urls,
+        ]);
+        if (!$site->exists()) {
+            $site->add();
+        }
+    }
+
+    /**
      * Runs the updates of Matomo and its plugins that a database from before this install is
      * waiting for.
      *
@@ -507,7 +549,7 @@ class Install
             $config_from_file = $this->fileconfig;
             if (isset($config_from_file->Config)) {
                 $fileconfig = $config_from_file->Config;
-                $configarray =  $fileconfig['Config'];
+                $configarray = $fileconfig['Config'] ?? null;
                 if (isset($configarray)) {
                     foreach ($configarray as $key => $values) {
                         foreach ($values as $setting => $value) {

@@ -1,0 +1,27 @@
+{% extends 'admin.twig' %}
+
+{% block content %}
+<div class="card">
+  <div class="card-content">
+    {% include '@ExtraTools/_style.twig' %}
+    <h2>{{ 'ExtraTools_Performance'|translate }}</h2>
+    <p>{{ 'ExtraTools_PerformanceIntro'|translate }}</p>
+    {% for name, check in checks %}
+      <div class="extraTools__row extraTools__row--check">
+        <div>
+          <span class="extraTools__badge extraTools__badge--{{ check.status }}">{{ ('ExtraTools_PerformanceStatus' ~ check.status|capitalize)|translate }}</span>
+        </div>
+        <div>
+          <div class="extraTools__name">{{ ('ExtraTools_Performance' ~ name)|translate }}</div>
+          <div class="extraTools__help">{{ ('ExtraTools_Performance' ~ name ~ 'Help')|translate }}</div>
+        </div>
+        <div class="extraTools__side">
+          {% if check.value is same as(true) %}{{ 'ExtraTools_On'|translate }}
+          {% elseif check.value is same as(false) %}{{ 'ExtraTools_Off'|translate }}
+          {% else %}{{ check.value }}{% endif %}
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

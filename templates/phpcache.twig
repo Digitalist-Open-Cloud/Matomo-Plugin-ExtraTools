@@ -1,0 +1,104 @@
+{% extends 'admin.twig' %}
+
+{% block content %}
+<div class="card">
+  <div class="card-content">
+    {% include '@ExtraTools/_style.twig' %}
+    <h2>{{ 'ExtraTools_PhpCache'|translate }}</h2>
+    <p class="extraTools__help">{{ 'ExtraTools_PhpCacheHost'|translate(cache.host) }}</p>
+
+    <h3 class="extraTools__section">OPcache</h3>
+    {% if cache.opcache is null %}
+      <p>{{ 'ExtraTools_PhpCacheOpcacheOff'|translate }}</p>
+    {% else %}
+      {% set opcache = cache.opcache %}
+      <div class="extraTools__tiles">
+        <div class="extraTools__tile extraTools__tile--wide">
+          <div class="extraTools__label">{{ 'ExtraTools_RedisCacheHitRate'|translate }}</div>
+          {% if opcache.hit_rate is null %}
+            <div class="extraTools__help">{{ 'ExtraTools_RedisCacheNoLookups'|translate }}</div>
+          {% else %}
+            <div class="extraTools__value">{{ opcache.hit_rate_percent }}%</div>
+            <div class="extraTools__bar"><span style="width: {{ opcache.hit_rate_percent }}%"></span></div>
+            <div class="extraTools__legend">
+              <span>{{ 'ExtraTools_RedisCacheHits'|translate(opcache.hits_pretty) }}</span>
+              <span>{{ 'ExtraTools_RedisCacheMisses'|translate(opcache.misses_pretty) }}</span>
+            </div>
+          {% endif %}
+        </div>
+        <div class="extraTools__tile">
+          <div class="extraTools__label">{{ 'ExtraTools_RedisCacheMemory'|translate }}</div>
+          <div class="extraTools__value">{{ opcache.used_memory_pretty }}</div>
+          <div class="extraTools__bar extraTools__bar--memory"><span style="width: {{ opcache.memory_rate_percent }}%"></span></div>
+          <div class="extraTools__help">{{ 'ExtraTools_RedisCacheMemoryOf'|translate(opcache.total_memory_pretty) }}</div>
+          {% if opcache.wasted_memory %}<div class="extraTools__help">{{ 'ExtraTools_PhpCacheWasted'|translate(opcache.wasted_memory_pretty) }}</div>{% endif %}
+        </div>
+        <div class="extraTools__tile">
+          <div class="extraTools__label">{{ 'ExtraTools_PhpCacheScripts'|translate }}</div>
+          <div class="extraTools__value">{{ opcache.scripts_pretty }}</div>
+          <div class="extraTools__bar extraTools__bar--memory"><span style="width: {{ opcache.keys_rate_percent }}%"></span></div>
+          <div class="extraTools__help">{{ 'ExtraTools_PhpCacheKeysOf'|translate(opcache.keys_pretty, opcache.max_keys_pretty) }}</div>
+        </div>
+        <div class="extraTools__tile">
+          <div class="extraTools__label">{{ 'ExtraTools_PhpCacheStrings'|translate }}</div>
+          <div class="extraTools__value">{{ opcache.strings_memory_pretty }}</div>
+          <div class="extraTools__bar extraTools__bar--memory"><span style="width: {{ opcache.strings_rate_percent }}%"></span></div>
+          <div class="extraTools__help">{{ 'ExtraTools_RedisCacheMemoryOf'|translate(opcache.strings_total_memory_pretty) }}</div>
+        </div>
+        {% if opcache.jit %}
+          <div class="extraTools__tile">
+            <div class="extraTools__label">{{ 'ExtraTools_PhpCacheJit'|translate }}</div>
+            <div class="extraTools__value">{{ opcache.jit.used_memory_pretty }}</div>
+            <div class="extraTools__bar extraTools__bar--memory"><span style="width: {{ opcache.jit.memory_rate_percent }}%"></span></div>
+            <div class="extraTools__help">{{ 'ExtraTools_RedisCacheMemoryOf'|translate(opcache.jit.total_memory_pretty) }}</div>
+          </div>
+        {% endif %}
+        <div class="extraTools__tile{% if opcache.memory_restarts or opcache.keys_restarts %} extraTools__tile--attention{% endif %}">
+          <div class="extraTools__label">{{ 'ExtraTools_PhpCacheRestarts'|translate }}</div>
+          <div class="extraTools__value">{{ opcache.memory_restarts + opcache.keys_restarts + opcache.manual_restarts }}</div>
+          <div class="extraTools__help">{{ 'ExtraTools_PhpCacheRestartsHelp'|translate(opcache.memory_restarts, opcache.keys_restarts, opcache.manual_restarts) }}</div>
+        </div>
+      </div>
+      <p class="extraTools__help">{{ 'ExtraTools_PhpCacheUptime'|translate(opcache.uptime_pretty) }}</p>
+    {% endif %}
+
+    <h3 class="extraTools__section">APCu</h3>
+    {% if cache.apcu is null %}
+      <p>{{ 'ExtraTools_PhpCacheApcuOff'|translate }}</p>
+    {% else %}
+      {% set apcu = cache.apcu %}
+      <div class="extraTools__tiles">
+        <div class="extraTools__tile extraTools__tile--wide">
+          <div class="extraTools__label">{{ 'ExtraTools_RedisCacheHitRate'|translate }}</div>
+          {% if apcu.hit_rate is null %}
+            <div class="extraTools__help">{{ 'ExtraTools_RedisCacheNoLookups'|translate }}</div>
+          {% else %}
+            <div class="extraTools__value">{{ apcu.hit_rate_percent }}%</div>
+            <div class="extraTools__bar"><span style="width: {{ apcu.hit_rate_percent }}%"></span></div>
+            <div class="extraTools__legend">
+              <span>{{ 'ExtraTools_RedisCacheHits'|translate(apcu.hits_pretty) }}</span>
+              <span>{{ 'ExtraTools_RedisCacheMisses'|translate(apcu.misses_pretty) }}</span>
+            </div>
+          {% endif %}
+        </div>
+        <div class="extraTools__tile">
+          <div class="extraTools__label">{{ 'ExtraTools_RedisCacheMemory'|translate }}</div>
+          <div class="extraTools__value">{{ apcu.used_memory_pretty }}</div>
+          <div class="extraTools__bar extraTools__bar--memory"><span style="width: {{ apcu.memory_rate_percent }}%"></span></div>
+          <div class="extraTools__help">{{ 'ExtraTools_RedisCacheMemoryOf'|translate(apcu.total_memory_pretty) }}</div>
+        </div>
+        <div class="extraTools__tile">
+          <div class="extraTools__label">{{ 'ExtraTools_PhpCacheEntries'|translate }}</div>
+          <div class="extraTools__value">{{ apcu.entries_pretty }}</div>
+        </div>
+        <div class="extraTools__tile{% if apcu.expunges %} extraTools__tile--attention{% endif %}">
+          <div class="extraTools__label">{{ 'ExtraTools_PhpCacheExpunges'|translate }}</div>
+          <div class="extraTools__value">{{ apcu.expunges_pretty }}</div>
+          <div class="extraTools__help">{{ 'ExtraTools_PhpCacheExpungesHelp'|translate }}</div>
+        </div>
+      </div>
+      <p class="extraTools__help">{{ 'ExtraTools_PhpCacheUptime'|translate(apcu.uptime_pretty) }}</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
